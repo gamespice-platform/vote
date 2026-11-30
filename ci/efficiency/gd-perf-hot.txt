@@ -1,0 +1,33 @@
+# Runtime scripts checked by gs-ci scripts/check-gd-perf.py (tools/gd_perf_lint.py).
+# One fnmatch glob per line over tracked paths. Baseline: ci/efficiency/gd-perf.tsv (shrink only).
+addons/gs_vote/core/gs_vote_choice.gd
+addons/gs_vote/core/gs_vote_result.gd
+addons/gs_vote/core/gs_vote_rules.gd
+addons/gs_vote/core/gs_vote_rules_settings.gd
+addons/gs_vote/gs_vote_api.gd
+addons/gs_vote/gs_vote_plugin.gd
+addons/gs_vote/integrations/gs_vote_commands.gd
+addons/gs_vote/integrations/gs_vote_game_source.gd
+addons/gs_vote/integrations/gs_vote_map_menu.gd
+addons/gs_vote/integrations/gs_vote_map_source.gd
+addons/gs_vote/integrations/gs_vote_round_game.gd
+addons/gs_vote/integrations/gs_vote_timed_game.gd
+addons/gs_vote/runtime/gs_vote_ballot.gd
+addons/gs_vote/runtime/gs_vote_ballot_feed.gd
+addons/gs_vote/runtime/gs_vote_ballot_view.gd
+addons/gs_vote/runtime/gs_vote_ban_rules.gd
+addons/gs_vote/runtime/gs_vote_bans.gd
+addons/gs_vote/runtime/gs_vote_clock.gd
+addons/gs_vote/runtime/gs_vote_clock_view.gd
+addons/gs_vote/runtime/gs_vote_director.gd
+addons/gs_vote/runtime/gs_vote_director_ballot.gd
+addons/gs_vote/runtime/gs_vote_director_nominate.gd
+addons/gs_vote/runtime/gs_vote_director_query.gd
+addons/gs_vote/runtime/gs_vote_director_state.gd
+addons/gs_vote/runtime/gs_vote_history.gd
+addons/gs_vote/runtime/gs_vote_list_source.gd
+addons/gs_vote/runtime/gs_vote_nominations.gd
+addons/gs_vote/runtime/gs_vote_source.gd
+
+# Run once or per event (specs, validation, parsing, serialization), not per frame:
+cold+: ^(from_.*|to_.*|describe.*|specs|cvar_specs|set_cvar|follow_cvars|validate.*|parse_.*|_parse_.*|serialize.*|deserialize.*|save.*|_save.*|open.*|close.*|start.*|stop.*|connect.*|disconnect.*)$
