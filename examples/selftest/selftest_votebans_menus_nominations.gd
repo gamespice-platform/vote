@@ -184,6 +184,29 @@ func _test_map_menu() -> void:
 	await _test_map_menu_2()
 
 
+## A change that takes seconds (peers download, the host builds) is answered at once with a `pending` notice, then
+## with the result: the client's 4 s "did not answer" timer fired before the result on every big map.
+func _test_map_menu_pending() -> void:
+	var before := _v_map_menu_sent.size()
+	var kept: Callable = _v_map_menu_commands.map_menu.change_fn
+	var seen_at_change := [-1]
+	_v_map_menu_commands.map_menu.change_fn = func(id: StringName) -> GSResult:
+		seen_at_change[0] = _v_map_menu_sent.size()
+		await get_tree().create_timer(0.2).timeout
+		return GSResult.success(id)
+	_v_map_menu_console.call("execute", "mapmenu docks", _v_map_menu_moderator)
+	await get_tree().process_frame
+	var told: Dictionary = (_v_map_menu_sent.back() as Dictionary) if _v_map_menu_sent.size() > before else {}
+	var pending: Dictionary = told.get("pending", {}) if told.get("pending") is Dictionary else {}
+	_check(seen_at_change[0] == before + 1 and str(pending.get("how", "")) == "changing" and str(pending.get("text", "")).begins_with("Changing to"),
+		"a change from the menu is answered `pending` before the change runs, not only when it ends (%s)" % str(told))
+	await get_tree().create_timer(0.4).timeout
+	_check(str(((_v_map_menu_sent.back() as Dictionary).get("result", {}) as Dictionary).get("how", "")) == "changed",
+		"and the result follows once the slow change is done")
+	_v_map_menu_commands.map_menu.change_fn = kept
+	_v_map_menu_now_ids.resize(1)
+
+
 func _test_map_menu_2() -> void:
 	_v_map_menu_console.call("execute", "mapmenu", _v_map_menu_player)
 	var offer: Dictionary = _v_map_menu_sent.back() if not _v_map_menu_sent.is_empty() else {}
@@ -211,6 +234,7 @@ func _test_map_menu_2() -> void:
 	_v_map_menu_console.call("execute", "mapmenu docks", _v_map_menu_moderator)
 	await get_tree().process_frame
 	_check(_v_map_menu_now_ids == [&"docks"] and _v_map_menu_applied.size() == 1, "a game's change_fn (change now, not next round) is used when it gives one")
+	await _test_map_menu_pending()
 
 	var moded: Array = []
 	_v_map_menu_commands.map_menu.mode_fn = func(id: StringName, mode: StringName) -> GSResult:

@@ -326,6 +326,9 @@ func choose(ctx: Object, id: StringName, mode: StringName = &"") -> Dictionary:
 ## A change the player may make outright: the map changes now.
 func _change_now(ctx: Object, id: StringName, label: String, mode: StringName = &"") -> Dictionary:
 	var director := commands.director
+	# The result waits for the whole change (every peer's download, the host's build): tens of
+	# seconds on a big map, so the asker hears now that it started, or its menu says "did not answer".
+	var _told := _send(ctx, {"pending": {"ok": true, "text": "Changing to %s…" % label, "how": "changing", "map": String(id)}})  # perf-lint: allow all once per map change, not per tick
 	if mode != &"" and mode_fn.is_valid():
 		var moded: Variant = await mode_fn.call(id, mode)
 		if moded is GSResult and not (moded as GSResult).ok:

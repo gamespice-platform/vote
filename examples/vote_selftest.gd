@@ -24,7 +24,7 @@ extends "res://examples/selftest/selftest_time_up_and_ballot_view.gd"
 ## four call sites finding a null cloud client and none of them erroring. A vote that
 ## elects a winner and cannot make the server play it is exactly that shape.
 
-const CHECKS := 607
+const CHECKS := 609
 
 
 func _ready() -> void:
