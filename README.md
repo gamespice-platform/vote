@@ -4,10 +4,15 @@ Let players, rather than a rotation, decide what plays next: games, maps or mode
 
 This GameSpice addon is MIT, built with Claude Code, and tested headless by `examples/vote_selftest.tscn`. Map and mode votes in the games of [Zee's Games](https://zeesgames.com) run through it on live servers built from GameSpice addons. Bug reports go to the [issue tracker](https://github.com/gamespice-platform/vote/issues).
 
-## Install
+## Install / Getting started
 
 1. Get [Godot 4.7](https://godotengine.org/download).
 2. Either use [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap), which clones every project and links the addons, or copy `addons/gs_vote/` and [GameSpice Core](https://github.com/gamespice-platform/core)'s `addons/gs_core/` into your project and enable gs-vote in *Project > Project Settings > Plugins*.
+
+```bash
+git clone https://github.com/gamespice-platform/vote
+cp -r vote/addons/gs_vote your-project/addons/   # then enable the plugin (copy gs_core too)
+```
 
 GameSpice Core is the only dependency. [GameSpice Server](https://github.com/gamespice-platform/server) and [GameSpice Map](https://github.com/gamespice-platform/map) are optional and are reached without being imported.
 
@@ -158,6 +163,11 @@ These games vendor this addon:
 - [Look At Me](https://zeesgames.com/look-at-me)
 
 The whole collection is at [zeesgames.com](https://zeesgames.com).
+
+## Documentation
+
+- [`docs/design.md`](docs/design.md): design.
+- [`docs/parity.md`](docs/parity.md): parity with the classic plugins.
 
 ## Status
 
