@@ -6,8 +6,7 @@ This GameSpice addon is MIT, built with Claude Code, and tested headless by `exa
 
 ## Install / Getting started
 
-1. Get [Godot 4.7](https://godotengine.org/download).
-2. Either use [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap), which clones every project and links the addons, or copy `addons/gs_vote/` and [GameSpice Core](https://github.com/gamespice-platform/core)'s `addons/gs_core/` into your project and enable gs-vote in *Project > Project Settings > Plugins*.
+Needs [Godot 4.7](https://godotengine.org/download). [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) clones every project and links the addons for you; otherwise copy the addon by hand and enable gs-vote in *Project > Project Settings > Plugins*.
 
 ```bash
 git clone https://github.com/gamespice-platform/vote
