@@ -110,6 +110,8 @@ func _cue(id: String) -> void:
 ## (a server request); [member GSVoteRules.nominations_forget_leavers] reverses the second half.
 func forget_voter(voter: StringName) -> void:
 	clock.forget_leaver(voter)
+	# On the next tick, not now: the host may not have taken the leaver out of the count yet.
+	_rtv_recount = true
 
 	if rules.nominations_forget_leavers:
 		nominations.remove_voter(voter, GSVoteNominations.REASON_LEFT)

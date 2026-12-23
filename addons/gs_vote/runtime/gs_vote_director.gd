@@ -113,6 +113,12 @@ func advance(delta: float) -> void:
 	if clock.is_expired():
 		_since_expiry += delta
 
+	if _rtv_recount:
+		_rtv_recount = false
+
+		if state == State.RUNNING or state == State.PENDING:
+			clock.recount_rtv(player_count())
+
 	match state:
 		State.VOTING:
 			_advance_vote(delta)

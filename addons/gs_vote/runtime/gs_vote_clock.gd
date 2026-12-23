@@ -394,6 +394,18 @@ func forget_leaver(voter: StringName) -> bool:
 	return unrock(voter)
 
 
+## Fires the rock-the-vote if the votes already in are now enough, which a player leaving can
+## make true with nobody left to type it. True if it fired.
+func recount_rtv(player_count: int) -> bool:
+	var needed := rtv_needed(player_count)
+
+	if _expired or needed <= 0 or _rocked.size() < needed or not rtv_ready():
+		return false
+
+	_fire(REASON_RTV)
+	return true
+
+
 func rtv_votes() -> int:
 	return _rocked.size()
 

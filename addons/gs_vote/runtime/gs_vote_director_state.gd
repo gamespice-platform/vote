@@ -193,6 +193,9 @@ var _expired_reason: StringName = &""
 ## Seconds since the clock ran out, for [member GSVoteRules.finish_round_max_sec].
 var _since_expiry: float = 0.0
 
+## Someone left, so the rock-the-vote threshold is to be checked again.
+var _rtv_recount: bool = false
+
 ## Whether a round has ended since the clock ran out, which is the moment
 ## [constant GSVoteRules.TimeUp.FINISH_ROUND] was waiting for.
 var _round_ended_since_expiry: bool = false
