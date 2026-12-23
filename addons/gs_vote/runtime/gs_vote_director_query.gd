@@ -109,15 +109,21 @@ func _cue(id: String) -> void:
 ## Their rock-the-vote goes (a leaver's would end the map on votes of people who left) and their nominations stay
 ## (a server request); [member GSVoteRules.nominations_forget_leavers] reverses the second half.
 func forget_voter(voter: StringName) -> void:
-	clock.unrock(voter)
+	clock.forget_leaver(voter)
 
 	if rules.nominations_forget_leavers:
 		nominations.remove_voter(voter, GSVoteNominations.REASON_LEFT)
 
-	if ballot.open and ballot.withdraw(voter):
-		# Recomputed rather than decremented, so it stays right when several leave at
-		# once — and so a vote cannot become unpassable by attrition.
-		ballot.eligible = maxi(_eligible_count(), 1)
+	if ballot.open:
+		ballot.withdraw(voter)
+		# Whether or not they had voted: a leaver who had not still counted against the quorum.
+		_refresh_eligible()
+
+
+## Recounts who may vote in the open ballot, so joins and leaves both move the quorum.
+## Recomputed rather than decremented, so it stays right when several leave at once.
+func _refresh_eligible() -> void:
+	ballot.eligible = maxi(_eligible_count(), 1)
 
 
 ## Whether an automatic ballot (any reason but manual) would have one voter to decide it.

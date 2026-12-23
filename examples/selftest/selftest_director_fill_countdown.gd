@@ -150,7 +150,7 @@ func _test_director_end_to_end_3() -> void:
 
 	# Everybody voting closes it early.
 	_v_director_end_to_end_director.rules.close_when_all_voted = true
-	_v_director_end_to_end_director.ballot.eligible = 2
+	_v_director_end_to_end_director.player_count_fn = func() -> int: return 2
 	_v_director_end_to_end_director.cast_one(&"p1", _v_director_end_to_end_director.ballot.option_ids()[0])
 	_v_director_end_to_end_director.cast_one(&"p2", _v_director_end_to_end_director.ballot.option_ids()[0])
 	_v_director_end_to_end_director.advance(0.1)

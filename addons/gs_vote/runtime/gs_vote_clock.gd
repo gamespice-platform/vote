@@ -380,13 +380,18 @@ func rock_the_vote(
 	return GSResult.success(votes)
 
 
-## Withdraws a rock-the-vote, for a player who leaves or changes their mind.
-## Call it on disconnect, or the threshold falls with the player count while the leavers' votes stay.
+## Withdraws a rock-the-vote, for a player who changes their mind.
 func unrock(voter: StringName) -> bool:
+	return _rocked.erase(voter)
+
+
+## Withdraws a leaver's rock-the-vote, unless [member GSVoteRules.rtv_forgets_leavers] is off.
+## Call it on disconnect, or the threshold falls with the player count while the leavers' votes stay.
+func forget_leaver(voter: StringName) -> bool:
 	if not rules.rtv_forgets_leavers:
 		return false
 
-	return _rocked.erase(voter)
+	return unrock(voter)
 
 
 func rtv_votes() -> int:

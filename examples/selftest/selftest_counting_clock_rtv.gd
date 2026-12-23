@@ -599,10 +599,14 @@ func _test_rtv_2() -> void:
 	var stubborn := GSVoteClock.of(keep_rules)
 	stubborn.start()
 	stubborn.rock_the_vote(&"p1", 10)
-	stubborn.unrock(&"p1")
+	stubborn.forget_leaver(&"p1")
 	_check(
 		stubborn.rtv_votes() == 1,
 		"and a server can configure votes to survive a disconnect"
+	)
+	_check(
+		stubborn.unrock(&"p1") and stubborn.rtv_votes() == 0,
+		"while a player still there can take their own back"
 	)
 
 	var off := _rules()

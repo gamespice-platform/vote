@@ -140,6 +140,7 @@ func advance(delta: float) -> void:
 
 func _advance_vote(delta: float) -> void:
 	_vote_remaining = maxf(_vote_remaining - delta, 0.0)
+	_refresh_eligible()
 
 	if rules.announce_interval_sec > 0.0:
 		_announce_countdown -= delta
