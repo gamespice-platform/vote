@@ -190,7 +190,9 @@ func _test_map_menu_pending() -> void:
 	var before := _v_map_menu_sent.size()
 	var kept: Callable = _v_map_menu_commands.map_menu.change_fn
 	var seen_at_change := [-1]
+	var runs: Array[StringName] = []
 	_v_map_menu_commands.map_menu.change_fn = func(id: StringName) -> GSResult:
+		runs.append(id)
 		seen_at_change[0] = _v_map_menu_sent.size()
 		await get_tree().create_timer(0.2).timeout
 		return GSResult.success(id)
@@ -200,6 +202,11 @@ func _test_map_menu_pending() -> void:
 	var pending: Dictionary = told.get("pending", {}) if told.get("pending") is Dictionary else {}
 	_check(seen_at_change[0] == before + 1 and str(pending.get("how", "")) == "changing" and str(pending.get("text", "")).begins_with("Changing to"),
 		"a change from the menu is answered `pending` before the change runs, not only when it ends (%s)" % str(told))
+	_v_map_menu_console.call("execute", "mapmenu docks", _v_map_menu_moderator)
+	await get_tree().process_frame
+	var second: Dictionary = (_v_map_menu_sent.back() as Dictionary).get("result", {})
+	_check(runs.size() == 1 and str(second.get("how", "")) == "refused",
+		"a second choice while a change runs is refused and starts no other change (%s, %d runs)" % [str(second), runs.size()])
 	await get_tree().create_timer(0.4).timeout
 	_check(str(((_v_map_menu_sent.back() as Dictionary).get("result", {}) as Dictionary).get("how", "")) == "changed",
 		"and the result follows once the slow change is done")

@@ -40,6 +40,8 @@ var commands: GSVoteCommands:
 	set(value):
 		_commands = weakref(value) if value != null else null
 var _commands: WeakRef = null
+## True while [method _change_once] is awaiting a change.
+var _changing: bool = false
 
 ## The flag used when there is no console to hold the cvar (a suite, a bare director).
 var flag: String = DEFAULT_FLAG
@@ -274,7 +276,7 @@ func choose(ctx: Object, id: StringName, mode: StringName = &"") -> Dictionary:
 	var label := director.option_label(id)
 
 	if may_change(ctx):
-		return await _change_now(ctx, id, label, mode)
+		return await _change_once(ctx, id, label, mode)
 
 	var needed := required_flag()
 	if not vote_available():
@@ -321,6 +323,17 @@ func choose(ctx: Object, id: StringName, mode: StringName = &"") -> Dictionary:
 	else:
 		parts.append(rocked.error.message)
 	return _result(nominated.ok or rocked.ok, " ".join(parts), "voted" if nominated.ok or rocked.ok else "refused")
+
+
+## Runs [method _change_now] one at a time: it awaits for tens of seconds, and a second request
+## in that window would start another change.
+func _change_once(ctx: Object, id: StringName, label: String, mode: StringName) -> Dictionary:  # perf-lint: allow untyped_array the reply shape _result() returns
+	if _changing:
+		return _result(false, "A map change is already under way.", "refused")
+	_changing = true
+	var result: Dictionary = await _change_now(ctx, id, label, mode)  # perf-lint: allow untyped_array the same reply
+	_changing = false
+	return result
 
 
 ## A change the player may make outright: the map changes now.
