@@ -475,6 +475,13 @@ func _resolve_instant_runoff(result: GSVoteResult) -> void:
 		counts = _count_among(remaining)
 		result.rounds.append(counts.duplicate())
 
+		# Only the settling round's tie counts: a tie in an earlier one eliminates and goes
+		# on, and a runoff asked for there would outlive a later majority.
+		result.outcome = GSVoteResult.Outcome.EMPTY
+		result.runoff_ids.clear()
+		result.tied_ids.clear()
+		result.tie_break = ""
+
 		var total := _total(counts)
 		var leader := _leader(counts, result)
 

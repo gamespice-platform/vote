@@ -124,7 +124,36 @@ func _test_counting_2() -> void:
 		"and records every round for an announcement (%d)" % irv_result.rounds.size()
 	)
 
+	_test_runoff_rounds()
 	_test_counting_3()
+
+
+func _test_runoff_rounds() -> void:
+	var rules := _rules()
+	rules.method = GSVoteRules.Method.INSTANT_RUNOFF
+	rules.tie_break = GSVoteRules.TieBreak.RUNOFF
+	rules.include_extend = false
+	rules.max_runoffs = 1
+
+	var ballot := GSVoteBallot.of(rules)
+	ballot.begin(_choices(["a", "b", "c"]), 5)
+	ballot.cast_vote(&"v1", _one(&"a"))
+	ballot.cast_vote(&"v2", _one(&"a"))
+	ballot.cast_vote(&"v3", _one(&"b"))
+	ballot.cast_vote(&"v4", _one(&"b"))
+	ballot.cast_vote(&"v5", [&"c", &"a"] as Array[StringName])
+
+	var result := ballot.resolve()
+	_check(
+		result.outcome == GSVoteResult.Outcome.WINNER and result.winner_id == &"a",
+		"a tie in an early instant-runoff round does not override a later majority",
+		result.summary
+	)
+	_check(
+		result.runoff_ids.is_empty() and result.tied_ids.is_empty() and result.tie_break == "",
+		"and leaves no tie on the result",
+		result.tie_break
+	)
 
 
 func _test_counting_3() -> void:
