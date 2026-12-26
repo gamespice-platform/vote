@@ -70,7 +70,7 @@ var change_fn: Callable = Callable()
 var mode_fn: Callable = Callable()
 
 ## `func(rows: Array) -> Array`: a game decorating the rows (a mode line, a thumbnail) or
-## replacing them. Each row is `{id, name, mode, detail, thumbnail, current}`.
+## replacing them. Each row is `{id, name, mode, detail, thumbnail, phase, current}`.
 var rows_fn: Callable = Callable()
 
 ## `func(ctx: Object, data: Dictionary) -> bool`: how the answer reaches the player. Unset
@@ -237,6 +237,10 @@ func rows() -> Array:
 		var thumb := _thumbnail(choice)
 		if thumb != "":
 			row["thumbnail"] = thumb
+		# How finished the map says it is; the menu shows it and sorts by it.
+		var phase := _declared(choice, "phase")
+		if phase != "":
+			row["phase"] = phase
 		out.append(row)
 	if rows_fn.is_valid():
 		var decorated: Variant = rows_fn.call(out)
@@ -248,13 +252,18 @@ func rows() -> Array:
 
 
 static func _thumbnail(choice: GSVoteChoice) -> String:
-	if choice.meta.has("thumbnail"):
-		return str(choice.meta["thumbnail"])
+	return _declared(choice, "thumbnail")
+
+
+## [param key] from the choice's metadata, else from its map's.
+static func _declared(choice: GSVoteChoice, key: String) -> String:
+	if choice.meta.has(key):
+		return str(choice.meta[key])
 	var map: Variant = choice.meta.get("map")
 	if map is Object:
 		var meta: Variant = (map as Object).get("meta")
-		if meta is Dictionary and (meta as Dictionary).has("thumbnail"):
-			return str((meta as Dictionary)["thumbnail"])
+		if meta is Dictionary and (meta as Dictionary).has(key):
+			return str((meta as Dictionary)[key])
 	return ""
 
 
