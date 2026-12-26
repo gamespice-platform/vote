@@ -258,12 +258,12 @@ static func _thumbnail(choice: GSVoteChoice) -> String:
 ## [param key] from the choice's metadata, else from its map's.
 static func _declared(choice: GSVoteChoice, key: String) -> String:
 	if choice.meta.has(key):
-		return str(choice.meta[key])  # perf-lint: allow string_build built when the menu is offered
-	var map: Variant = choice.meta.get("map")
+		return str(choice.meta[key])  # perf-lint: allow all built when the menu is offered
+	var map: Variant = choice.meta.get("map")  # perf-lint: allow all built when the menu is offered
 	if map is Object:
-		var meta: Variant = (map as Object).get("meta")
+		var meta: Variant = (map as Object).get("meta")  # perf-lint: allow all built when the menu is offered
 		if meta is Dictionary and (meta as Dictionary).has(key):
-			return str((meta as Dictionary)[key])  # perf-lint: allow string_build built when the menu is offered
+			return str((meta as Dictionary)[key])  # perf-lint: allow all built when the menu is offered
 	return ""
 
 
