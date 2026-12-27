@@ -37,6 +37,14 @@ class _ReasonSource extends GSVoteListSource:
 		return "%s cannot run here." % id
 
 
+## Counts how often the whole list is built: a game's build costs real time (FC's 216 maps, about 0.3 s).
+class _CountingSource extends GSVoteListSource:
+	var builds := 0
+	func choices() -> Array[GSVoteChoice]:
+		builds += 1
+		return super.choices()
+
+
 func _section(title: String) -> void:
 	_entered += 1
 	print("")

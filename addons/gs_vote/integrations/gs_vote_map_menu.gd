@@ -229,7 +229,7 @@ func rows() -> Array:
 	for choice in director.source.choices():
 		if choice == null or not choice.enabled:
 			continue
-		var row := {"id": String(choice.id), "name": director.option_label(choice.id), "current": choice.id == current}
+		var row := {"id": String(choice.id), "name": director.ballot_name(choice), "current": choice.id == current}
 		if String(choice.group) != "":
 			row["mode"] = String(choice.group).capitalize()
 		if choice.description != "":

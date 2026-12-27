@@ -181,6 +181,14 @@ func _test_map_menu() -> void:
 	_v_map_menu_moderator.set("permissions", PackedStringArray(["generic", "kick", "mute"]))
 	_v_map_menu_moderator.set("reply_sink", func(t: String) -> void: _v_map_menu_replies.append(t))
 
+	var counting := _CountingSource.new()
+	counting.entries = _v_map_menu_source.entries
+	_v_map_menu_director.source = counting
+	var listed: int = _v_map_menu_commands.map_menu.rows().size()
+	_v_map_menu_director.source = _v_map_menu_source
+	_check(listed == 4 and counting.builds == 1,
+		"the menu's rows build the source's list once, not once per row (%d rows, %d builds)" % [listed, counting.builds])
+
 	await _test_map_menu_2()
 
 
