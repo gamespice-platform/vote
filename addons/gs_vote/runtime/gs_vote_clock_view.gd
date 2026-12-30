@@ -30,6 +30,8 @@ var running: bool = false
 
 var _at: float = 0.0
 
+static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "clients are not told of a clock that changed")
+
 
 ## What a client should show, taken from the director that owns the clock.
 ## [param director] may be null: a server with no vote has no clock to show.
@@ -96,16 +98,9 @@ func formatted_at(now: float) -> String:
 
 ## Whether what this view shows at [param now] no longer matches [param director]'s clock.
 ## Covers: never told, a clock that appeared or went, one that stopped or started, or a count more than [constant STALE_TOLERANCE_SEC] out (extend, new map, kept map).
+# native-twin: GSSimVoteTick.view_stale
 func is_stale(director: GSVoteDirector, now: float) -> bool:
-	if not known:
-		return true
-
-	if director == null or director.clock == null or director.rules == null:
-		return has_clock or running
-
-	var counts := director.rules.enabled and director.rules.trigger != GSVoteRules.Trigger.MANUAL
-	var native := director.clock._tick
-	return native != null and native.stale(self, director.clock, counts, now)
+	return _native != null and _native.view_stale(self, director, now)
 
 
 func describe() -> Dictionary:

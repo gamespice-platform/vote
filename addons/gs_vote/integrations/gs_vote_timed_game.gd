@@ -279,23 +279,19 @@ func note_map(id: StringName) -> void:
 	director.begin(id)
 
 
-## One tick.
+## One tick, whole in GameSpice Sim: the director, the feed and the clock.
+# native-twin: GSSimVoteTick.timed_game
 func advance(delta: float) -> void:
-	if director == null:
-		return
+	if director != null and director._native_tick != null:
+		director._native_tick.timed_game(self, delta)
 
-	director.advance(delta)
 
-	if feed != null:
-		feed.poll()
-
-	_clock_time += delta
-
-	# Sent when a client's own count would be wrong, not every second. Both ends count with [GSVoteClockView], so the server knows exactly
-	# what every client is showing and only an extend, a new map or a stopped clock is worth a message.
-	if clock_view.is_stale(director, _clock_time):
-		clock_view.adopt(clock_state(), _clock_time)
-		clock_due.emit(clock_view.to_state())
+## A client's own count would be wrong now. Both ends count with [GSVoteClockView], so the server knows exactly what every
+## client is showing and only an extend, a new map or a stopped clock is worth a message.
+# hot-script: rules only when the clock jumped
+func _send_clock() -> void:
+	clock_view.adopt(clock_state(), _clock_time)
+	clock_due.emit(clock_view.to_state())
 
 
 func clock_state() -> Dictionary:

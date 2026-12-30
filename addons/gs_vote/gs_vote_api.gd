@@ -39,5 +39,7 @@ extends RefCounted
 #     relaying the signals and the clock once here.
 # 18: the director, the clock and the ballot feed run in GameSpice Sim (GSSimVoteTick, its API level 326). Without
 #     that library votes and their clocks stand still, with one warning. Needs GSNativeHooks in GameSpice Core.
-const LEVEL := 18
+# 19: GSVoteTimedGame.advance, GSVoteRoundGame.advance, GSVoteBallotFeed.poll and the count of who may vote run whole in
+#     GameSpice Sim (its API level 328); GSVoteRoundGame._ticked and _ballot_may_open are called for a game that overrides them.
+const LEVEL := 19
 const OLDEST := 1

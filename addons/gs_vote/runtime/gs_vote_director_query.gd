@@ -137,11 +137,9 @@ func _lone_auto(reason: StringName) -> bool:
 	)
 
 
+# native-twin: GSSimVoteTick.eligible
 func _eligible_count() -> int:
-	if voters_fn.is_valid():
-		return (voters_fn.call() as Array).size()
-
-	return player_count()
+	return _native_tick.eligible(self) if _native_tick != null else 0
 
 
 func pending_id() -> StringName:

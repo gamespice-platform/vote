@@ -49,13 +49,15 @@ static func of(p_director: GSVoteDirector, p_send_fn: Callable) -> GSVoteBallotF
 
 
 ## Sends the ballot if it changed since the last send. Call once a tick.
+# native-twin: GSSimVoteTick.poll
 func poll() -> void:
-	if director == null or not send_fn.is_valid() or _watch == null:
-		return
+	if _watch != null:
+		_watch.poll(self)
 
-	if not _watch.ballot_moved(director) and _closed.is_empty():
-		return
 
+## The ballot moved or one closed: sends its state unless that is what was sent last.
+# hot-script: rules only when the ballot changed
+func _send() -> void:
 	var state := current()
 	var open := bool(state.get("open", false))
 
@@ -64,14 +66,14 @@ func poll() -> void:
 		# would then be sent over a ballot that is already open again. Only a ballot that
 		# is really gone says what won.
 		if not open:
-			state = _decorate(_closed.duplicate())
-		_closed = {}
+			state = _decorate(_closed.duplicate())  # perf-lint: allow all only when the ballot changed
+		_closed = {}  # perf-lint: allow all only when the ballot changed
 
 	if not _last.is_empty() and GSVoteBallotView.same_ballot(state, _last):
 		return
 
 	_last = state
-	send_fn.call(state)
+	send_fn.call(state)  # perf-lint: allow all only when the ballot changed
 
 
 ## What a player who joins now should be shown: the open ballot, or an empty dictionary when

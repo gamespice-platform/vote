@@ -290,31 +290,19 @@ func note_round_end() -> void:
 		var _over := director.note_round_end()
 
 
-## One tick.
+## One tick, whole in GameSpice Sim: the director, the feed, [method _ticked] and [method _ballot_may_open] of a game that
+## overrides them, and the ballot's own timer. That one waits with the director's clock while the server hibernates
+## (GSGameModule hands the director its hibernation): counted on, it ran past [member open_after_sec] over an empty room and
+## the ballot was refused for want of voters.
+# native-twin: GSSimVoteTick.round_game
 func advance(delta: float) -> void:
-	if director == null:
-		return
+	if director != null and director._native_tick != null:
+		director._native_tick.round_game(self, delta)
 
-	director.advance(delta)
 
-	if feed != null:
-		feed.poll()
-
-	_ticked(delta)
-
-	# The ballot's own timer waits with the director's clock while the server hibernates (GSGameModule hands the director its hibernation).
-	# Counted on, it ran past open_after_sec over an empty room and the ballot was refused for want of voters.
-	if not _ballot_may_open() or director.hibernating:
-		return
-
-	_on_map_sec += delta
-
-	if _opened_this_map or _on_map_sec < open_after_sec:
-		return
-
-	if due_fn.is_valid() and not bool(due_fn.call()):
-		return
-
+## This map's ballot is due.
+# hot-script: rules once a map, when the ballot is due
+func _open_ballot() -> void:
 	_opened_this_map = true
 
 	# Nothing to choose between: one map, or one map and itself.
@@ -324,7 +312,7 @@ func advance(delta: float) -> void:
 	var opened := director.start_vote(GSVoteClock.REASON_MANUAL)
 
 	if not opened.ok:
-		GSLog.debug(channel, "no %s vote this round" % noun, {"why": opened.error.message})
+		GSLog.debug(channel, "no %s vote this round" % noun, {"why": opened.error.message})  # perf-lint: allow all only when the ballot changed
 
 
 func forget_voter(voter: StringName) -> void:

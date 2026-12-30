@@ -4,7 +4,7 @@ Voting for what plays next: one ballot engine over ids, with rock-the-vote, nomi
 
 Read the family [CLAUDE.md](../../CLAUDE.md) first; this file is only what is specific to this addon.
 
-**Only GameSpice Core is a dependency, at API level 16 or later (`GSAddonConfig.apply_file`).** **On whatever runs a vote, GameSpice Sim at API level 326 is needed too** (`GSSimVoteTick` runs the director's timers, the clock and the feed's change check; there is no script twin, and without it votes stand still with a warning). A client that only draws a `GSVoteClockView` or `GSVoteBallotView` does not need it. GameSpice Map and GameSpice Server are optional, reached by `load()` and `call()`, and linked (`.gitignore`) only so the suite's integration sections can run against the real thing.
+**Only GameSpice Core is a dependency, at API level 16 or later (`GSAddonConfig.apply_file`).** **On whatever runs a vote, GameSpice Sim at API level 328 is needed too** (`GSSimVoteTick` runs the director's timers, the clock and the feed's change check; there is no script twin, and without it votes stand still with a warning). A client that only draws a `GSVoteClockView` or `GSVoteBallotView` does not need it. GameSpice Map and GameSpice Server are optional, reached by `load()` and `call()`, and linked (`.gitignore`) only so the suite's integration sections can run against the real thing.
 
 ## Read before
 

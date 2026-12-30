@@ -102,7 +102,6 @@ addons/gs_vote/integrations/gs_vote_round_game.gd::_default_kinds::hot_gdscript	
 addons/gs_vote/integrations/gs_vote_round_game.gd::_rules::hot_gdscript	14
 addons/gs_vote/integrations/gs_vote_round_game.gd::_voters::hot_gdscript	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::_wire_director::hot_gdscript	12
-addons/gs_vote/integrations/gs_vote_round_game.gd::advance::hot_gdscript	19
 addons/gs_vote/integrations/gs_vote_round_game.gd::forget_voter::hot_gdscript	2
 addons/gs_vote/integrations/gs_vote_round_game.gd::is_voting::hot_gdscript	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::note_map::hot_gdscript	7
@@ -117,7 +116,6 @@ addons/gs_vote/integrations/gs_vote_timed_game.gd::_in_our_words::hot_gdscript	1
 addons/gs_vote/integrations/gs_vote_timed_game.gd::_player_count::hot_gdscript	1
 addons/gs_vote/integrations/gs_vote_timed_game.gd::_rules::hot_gdscript	3
 addons/gs_vote/integrations/gs_vote_timed_game.gd::_voters::hot_gdscript	1
-addons/gs_vote/integrations/gs_vote_timed_game.gd::advance::hot_gdscript	9
 addons/gs_vote/integrations/gs_vote_timed_game.gd::clock_state::hot_gdscript	1
 addons/gs_vote/integrations/gs_vote_timed_game.gd::forget_voter::hot_gdscript	2
 addons/gs_vote/integrations/gs_vote_timed_game.gd::is_voting::hot_gdscript	1
@@ -158,7 +156,6 @@ addons/gs_vote/runtime/gs_vote_ballot.gd::withdraw::hot_gdscript	5
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::_decorate::hot_gdscript	3
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::current::hot_gdscript	4
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::of::hot_gdscript	6
-addons/gs_vote/runtime/gs_vote_ballot_feed.gd::poll::hot_gdscript	14
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::snapshot::hot_gdscript	2
 addons/gs_vote/runtime/gs_vote_ballot_view.gd::input_name::hot_gdscript	7
 addons/gs_vote/runtime/gs_vote_ballot_view.gd::same_ballot::hot_gdscript	5
@@ -213,7 +210,6 @@ addons/gs_vote/runtime/gs_vote_clock.gd::timeleft_line::hot_gdscript	10
 addons/gs_vote/runtime/gs_vote_clock.gd::unrock::hot_gdscript	1
 addons/gs_vote/runtime/gs_vote_clock_view.gd::adopt::hot_gdscript	5
 addons/gs_vote/runtime/gs_vote_clock_view.gd::formatted_at::hot_gdscript	4
-addons/gs_vote/runtime/gs_vote_clock_view.gd::is_stale::hot_gdscript	7
 addons/gs_vote/runtime/gs_vote_clock_view.gd::remaining_at::hot_gdscript	5
 addons/gs_vote/runtime/gs_vote_clock_view.gd::state_of::hot_gdscript	13
 addons/gs_vote/runtime/gs_vote_director.gd::_physics_process::hot_gdscript	1
@@ -262,7 +258,6 @@ addons/gs_vote/runtime/gs_vote_director_nominate.gd::set_next::hot_gdscript	25
 addons/gs_vote/runtime/gs_vote_director_nominate.gd::withdraw_nomination::hot_gdscript	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_busy::hot_gdscript	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_cue::hot_gdscript	2
-addons/gs_vote/runtime/gs_vote_director_query.gd::_eligible_count::hot_gdscript	3
 addons/gs_vote/runtime/gs_vote_director_query.gd::_is_admin::hot_gdscript	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_is_spectator::hot_gdscript	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_lone_auto::hot_gdscript	4

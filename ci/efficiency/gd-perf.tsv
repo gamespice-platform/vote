@@ -131,9 +131,6 @@ addons/gs_vote/integrations/gs_vote_round_game.gd::_voters::dynamic_call	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::_voters::untyped_array	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::_wire_director::alloc	2
 addons/gs_vote/integrations/gs_vote_round_game.gd::_wire_director::string_build	1
-addons/gs_vote/integrations/gs_vote_round_game.gd::advance::alloc	1
-addons/gs_vote/integrations/gs_vote_round_game.gd::advance::dynamic_call	1
-addons/gs_vote/integrations/gs_vote_round_game.gd::advance::string_build	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::describe::untyped_array	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::refresh_maps::alloc	1
 addons/gs_vote/integrations/gs_vote_round_game.gd::refresh_maps::dynamic_call	1
@@ -182,8 +179,6 @@ addons/gs_vote/runtime/gs_vote_ballot_feed.gd::<members>::untyped_array	2
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::_decorate::untyped_array	1
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::current::untyped_array	1
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::describe::untyped_array	1
-addons/gs_vote/runtime/gs_vote_ballot_feed.gd::poll::alloc	2
-addons/gs_vote/runtime/gs_vote_ballot_feed.gd::poll::dynamic_call	1
 addons/gs_vote/runtime/gs_vote_ballot_feed.gd::snapshot::untyped_array	1
 addons/gs_vote/runtime/gs_vote_ballot_view.gd::closed_state::untyped_array	1
 addons/gs_vote/runtime/gs_vote_ballot_view.gd::same_ballot::alloc	2
@@ -258,7 +253,6 @@ addons/gs_vote/runtime/gs_vote_director_nominate.gd::set_next::alloc	1
 addons/gs_vote/runtime/gs_vote_director_nominate.gd::set_next::string_build	2
 addons/gs_vote/runtime/gs_vote_director_query.gd::_busy::dynamic_call	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_cue::alloc	1
-addons/gs_vote/runtime/gs_vote_director_query.gd::_eligible_count::dynamic_call	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_eligible_pool::untyped_array	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_is_admin::dynamic_call	1
 addons/gs_vote/runtime/gs_vote_director_query.gd::_is_spectator::dynamic_call	1
