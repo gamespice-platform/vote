@@ -50,6 +50,8 @@ var _left: float = 0.0
 var _last_by: Dictionary = {}
 var _last_on: Dictionary = {}
 var _now: float = 0.0
+## gs-sim's tick of an open vote.
+var _tick: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "a ban vote never runs out")
 
 
 func is_open() -> bool:
@@ -147,13 +149,10 @@ func cancel(why: String = "cancelled") -> void:
 		_finish(false, why)
 
 
+# native-twin: GSSimVoteTick.ban
 func advance(delta: float) -> void:
-	_now += delta
-	if not _open:
-		return
-	_left -= delta
-	if _left <= 0.0:
-		_finish(false, "not enough yes votes in time")
+	if _tick != null:
+		_tick.ban(self, delta)
 
 
 func yes_needed() -> int:

@@ -59,8 +59,10 @@ func _exit_tree() -> void:
 		GSRegistry.unregister_instance(SERVICE, self)
 
 
+# native-twin: GSSimVoteTick.advance
 func _physics_process(delta: float) -> void:
-	advance(delta)
+	if _native_tick != null:
+		_native_tick.advance(self, delta)
 
 
 ## Stops (true) or starts (false) everything this director counts, for a server that hibernates while empty.
@@ -103,6 +105,7 @@ func current_id() -> StringName:
 
 
 ## Advances every clock this addon owns by one tick of simulated time.
+# native-twin: GSSimVoteTick.advance
 func advance(delta: float) -> void:
 	if _native_tick != null:
 		_native_tick.advance(self, delta)

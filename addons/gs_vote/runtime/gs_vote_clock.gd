@@ -146,6 +146,7 @@ func lead_seconds() -> float:
 
 
 ## Advances by one tick of simulated time.
+# native-twin: GSSimVoteTick.advance_clock
 func advance(delta: float) -> void:
 	if _tick != null:
 		_tick.advance_clock(self, delta)
