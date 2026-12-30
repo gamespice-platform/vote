@@ -37,5 +37,7 @@ extends RefCounted
 #     source's label is the noun, pluralised.
 # 17: GSVoteTimedGame, the vote of a game on a clock (time limit, no rounds), extended by the game: director, source, feed, `!vote`,
 #     relaying the signals and the clock once here.
-const LEVEL := 17
+# 18: the director, the clock and the ballot feed run in GameSpice Sim (GSSimVoteTick, its API level 326). Without
+#     that library votes and their clocks stand still, with one warning. Needs GSNativeHooks in GameSpice Core.
+const LEVEL := 18
 const OLDEST := 1

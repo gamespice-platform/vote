@@ -14,6 +14,9 @@
 /addons/gs_map
 /addons/gs_server
 
+# Runs the vote's tick; the suite needs it with its library installed.
+/addons/gs_sim
+
 # Exports
 build/
 export_presets.cfg

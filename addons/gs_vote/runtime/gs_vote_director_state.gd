@@ -148,6 +148,9 @@ var hibernating: bool = false
 ## the system's entropy, the first time it is needed.
 var empty_rng: RandomNumberGenerator = null
 
+## Runs every timer below and the clock. Null without GameSpice Sim: no vote then opens or closes by itself.
+var _native_tick: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "votes do not run")
+
 var _current_id: StringName = &""
 var _vote_remaining: float = 0.0
 var _announce_countdown: float = 0.0

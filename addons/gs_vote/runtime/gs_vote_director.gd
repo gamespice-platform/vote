@@ -104,63 +104,8 @@ func current_id() -> StringName:
 
 ## Advances every clock this addon owns by one tick of simulated time.
 func advance(delta: float) -> void:
-	if rules == null or not rules.enabled or hibernating:
-		return
-
-	if _cooldown_remaining > 0.0:
-		_cooldown_remaining = maxf(_cooldown_remaining - delta, 0.0)
-
-	if clock.is_expired():
-		_since_expiry += delta
-
-	if _rtv_recount:
-		_rtv_recount = false
-
-		if state == State.RUNNING or state == State.PENDING:
-			clock.recount_rtv(player_count())
-
-	match state:
-		State.VOTING:
-			_advance_vote(delta)
-		State.COUNTDOWN:
-			_advance_countdown(delta)
-		State.PENDING:
-			_pending_delay = maxf(_pending_delay - delta, 0.0)
-
-			if _pending_delay <= 0.0 and _ready_to_apply():
-				_do_change()
-		State.RUNNING:
-			if _vote_due_pending and _cooldown_remaining <= 0.0 and not _busy():
-				var retried := start_vote(_vote_due_reason)
-
-				if retried.ok:
-					_vote_due_pending = false
-		_:
-			pass
-
-	# The clock runs during a vote as well. A ballot that opened with two minutes left
-	# and takes thirty seconds has to leave ninety, or a server with a long ballot and
-	# a short lead never reaches its own expiry.
-	clock.advance(delta)
-
-
-func _advance_vote(delta: float) -> void:
-	_vote_remaining = maxf(_vote_remaining - delta, 0.0)
-	_refresh_eligible()
-
-	if rules.announce_interval_sec > 0.0:
-		_announce_countdown -= delta
-
-		if _announce_countdown <= 0.0:
-			_announce_countdown = rules.announce_interval_sec
-			tally_updated.emit(ballot.tally())
-
-	if rules.close_when_all_voted and ballot.everybody_voted():
-		close_vote()
-		return
-
-	if _vote_remaining <= 0.0:
-		close_vote()
+	if _native_tick != null:
+		_native_tick.advance(self, delta)
 
 
 ## Records the end of a round. Returns whether that ended the current choice.

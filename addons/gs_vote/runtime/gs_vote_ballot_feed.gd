@@ -33,6 +33,9 @@ var _last: Dictionary = {}
 ## A closed state waiting for the next [method poll], from [signal GSVoteDirector.vote_closed].
 var _closed: Dictionary = {}
 
+## Says whether the open ballot changed since the last poll, so an unchanged one builds nothing.
+var _watch: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "ballots are not sent")
+
 
 static func of(p_director: GSVoteDirector, p_send_fn: Callable) -> GSVoteBallotFeed:
 	var feed := GSVoteBallotFeed.new()
@@ -47,7 +50,10 @@ static func of(p_director: GSVoteDirector, p_send_fn: Callable) -> GSVoteBallotF
 
 ## Sends the ballot if it changed since the last send. Call once a tick.
 func poll() -> void:
-	if director == null or not send_fn.is_valid():
+	if director == null or not send_fn.is_valid() or _watch == null:
+		return
+
+	if not _watch.ballot_moved(director) and _closed.is_empty():
 		return
 
 	var state := current()
@@ -60,11 +66,6 @@ func poll() -> void:
 		if not open:
 			state = _decorate(_closed.duplicate())
 		_closed = {}
-	elif not open and not bool(_last.get("open", false)):
-		# Nothing open, and a client either never saw a ballot or has already been told
-		# this one closed. A second "closed" would differ only in having no winner, and
-		# would replace the result a client is still showing with nothing.
-		return
 
 	if not _last.is_empty() and GSVoteBallotView.same_ballot(state, _last):
 		return
@@ -94,6 +95,9 @@ func current() -> Dictionary:
 func reset() -> void:
 	_last = {}
 	_closed = {}
+
+	if _watch != null:
+		_watch.forget_ballot()
 
 
 ## What an operator asks of a feed that seems to send nothing: whether it can send at all,

@@ -100,18 +100,12 @@ func is_stale(director: GSVoteDirector, now: float) -> bool:
 	if not known:
 		return true
 
-	var truth := state_of(director)
+	if director == null or director.clock == null or director.rules == null:
+		return has_clock or running
 
-	if bool(truth["has_clock"]) != has_clock or bool(truth["running"]) != running:
-		return true
-
-	if not has_clock:
-		return false
-
-	if running and now - _at >= RESYNC_SEC:
-		return true
-
-	return absf(float(truth["seconds_left"]) - remaining_at(now)) > STALE_TOLERANCE_SEC
+	var counts := director.rules.enabled and director.rules.trigger != GSVoteRules.Trigger.MANUAL
+	var native := director.clock._tick
+	return native != null and native.stale(self, director.clock, counts, now)
 
 
 func describe() -> Dictionary:

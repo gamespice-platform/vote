@@ -204,11 +204,8 @@ func _begin_countdown(seconds: float, runoff: bool, reason: StringName) -> void:
 	_tick(_countdown_last, false)
 
 
-func _advance_countdown(delta: float) -> void:
-	_countdown_remaining -= delta
-
-	var now := maxi(int(ceil(_countdown_remaining)), 0)
-
+## A whole second of the countdown went by, or its end: [param now] seconds are left.
+func _advance_countdown(now: int) -> void:
 	# Every whole second crossed gets its tick, even when one advance crosses several —
 	# a server that stalled for two seconds still says "3" before "1", and a sound layer
 	# playing a countdown does not skip a number.

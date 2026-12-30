@@ -38,6 +38,9 @@ const REASON_SCORE := &"score"
 
 var rules: GSVoteRules = null
 
+## Runs the seconds, the warning marks and the two moments. Null without GameSpice Sim: the clock then stands still.
+var _tick: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "vote clocks stand still")
+
 ## Seconds left. Counted down by [method advance].
 var remaining: float = 0.0
 
@@ -144,29 +147,8 @@ func lead_seconds() -> float:
 
 ## Advances by one tick of simulated time.
 func advance(delta: float) -> void:
-	if not running or _expired:
-		return
-
-	elapsed += delta
-
-	if duration <= 0.0:
-		# A round-limited choice with no clock still needs its elapsed time advanced —
-		# it is what the rock-the-vote delay is measured against — and must not then be
-		# expired by a countdown it does not have.
-		return
-
-	remaining = maxf(remaining - delta, 0.0)
-
-	for mark in rules.warn_marks():
-		if remaining <= mark and not _warned.has(mark):
-			_warned[mark] = true
-			warning.emit(remaining)
-
-	if not _vote_due and remaining <= lead_seconds():
-		_fire_vote_due(REASON_TIME)
-
-	if remaining <= 0.0:
-		_fire(REASON_TIME)
+	if _tick != null:
+		_tick.advance_clock(self, delta)
 
 
 ## Records the end of a round. Returns whether that ended the choice.

@@ -90,8 +90,6 @@ addons/gs_vote/integrations/gs_vote_map_menu.gd::_send::dynamic_call	5
 addons/gs_vote/integrations/gs_vote_map_menu.gd::_send::untyped_array	1
 addons/gs_vote/integrations/gs_vote_map_menu.gd::_send_offer::alloc	1
 addons/gs_vote/integrations/gs_vote_map_menu.gd::_send_offer::untyped_array	1
-addons/gs_vote/integrations/gs_vote_map_menu.gd::_thumbnail::dynamic_call	2
-addons/gs_vote/integrations/gs_vote_map_menu.gd::_thumbnail::string_build	2
 addons/gs_vote/integrations/gs_vote_map_menu.gd::_who::dynamic_call	2
 addons/gs_vote/integrations/gs_vote_map_menu.gd::_who::string_build	1
 addons/gs_vote/integrations/gs_vote_map_menu.gd::alone_allowed::string_build	1
@@ -222,7 +220,6 @@ addons/gs_vote/runtime/gs_vote_bans.gd::start::untyped_array	1
 addons/gs_vote/runtime/gs_vote_clock.gd::<members>::untyped_array	2
 addons/gs_vote/runtime/gs_vote_clock.gd::_fire::alloc	1
 addons/gs_vote/runtime/gs_vote_clock.gd::_fire_vote_due::alloc	1
-addons/gs_vote/runtime/gs_vote_clock.gd::advance::emit_in_loop	1
 addons/gs_vote/runtime/gs_vote_clock.gd::describe::untyped_array	1
 addons/gs_vote/runtime/gs_vote_clock.gd::extend::alloc	1
 addons/gs_vote/runtime/gs_vote_clock.gd::formatted_remaining::string_build	1
