@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # History
 
 Bugs worth recognising if they come back. All parsed cleanly; the rule each left is in [design.md](design.md) or [../CLAUDE.md](../CLAUDE.md).

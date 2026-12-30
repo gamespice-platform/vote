@@ -175,6 +175,7 @@ The whole collection is at [zeesgames.com](https://zeesgames.com).
 
 - [`docs/design.md`](docs/design.md): design.
 - [`docs/parity.md`](docs/parity.md): parity with the classic plugins.
+- [`docs/history.md`](docs/history.md): Bugs worth recognising if they come back.
 
 ## Status
 

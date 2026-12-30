@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Parity with the long-standing community map-choosers
 
 Servers in this genre have run the same three plugins for fifteen years: a map chooser (the end-of-map ballot), a rock-the-vote, and nominations, plus a fourth that plays sounds over the first. Every setting, command, query and event those four expose is listed below against what covers it here — so a server owner who knows the old cvar can find the new setting, and so a gap is a row that says so rather than a feature nobody noticed was missing.

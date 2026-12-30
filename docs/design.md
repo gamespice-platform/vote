@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Design
 
 Why this addon is shaped the way it is. Setting-by-setting coverage of the community map-choosers is [parity.md](parity.md); the bugs are [history.md](history.md).
