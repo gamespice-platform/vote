@@ -94,11 +94,11 @@ func _test_describe() -> void:
 
 
 func _test_cfg_layout() -> void:
-	_section("vote.yml: cfg/addons/gs_vote wins over the flat file, cfg/server/addons/gs_vote wins over both")
+	_section("vote.yml: cfg/addon/gs_vote wins over the flat file, cfg/server/addon/gs_vote wins over both")
 
 	var legacy := DATA.path_join("legacy_cfg")
-	var addon_dir := "user://cfg/addons/gs_vote"
-	var server_dir := "user://cfg/server/addons/gs_vote"
+	var addon_dir := "user://cfg/addon/gs_vote"
+	var server_dir := "user://cfg/server/addon/gs_vote"
 	GSPaths.remove_tree(addon_dir)
 	GSPaths.remove_tree(server_dir)
 	GSCfgLegacy.reset()

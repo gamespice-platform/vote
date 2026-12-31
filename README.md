@@ -128,7 +128,7 @@ apply: end_of_round
 apply_delay_sec: 5
 ```
 
-An operator's file lives in `cfg/addons/gs_vote/vote.yml`, with `cfg/server/addons/gs_vote/` layered over it. Defaults you can see in code: `max_options` 6, `nomination_slots` 4, `max_extends` 3. [docs/parity.md](docs/parity.md) maps the settings, commands and hooks of the long-standing community map-chooser plugins onto these.
+An operator's file lives in `cfg/addon/gs_vote/vote.yml`, with `cfg/server/addon/gs_vote/` layered over it. Defaults you can see in code: `max_options` 6, `nomination_slots` 4, `max_extends` 3. [docs/parity.md](docs/parity.md) maps the settings, commands and hooks of the long-standing community map-chooser plugins onto these.
 
 A game that builds its rules in code can layer an operator's file over them:
 

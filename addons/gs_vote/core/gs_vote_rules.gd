@@ -197,7 +197,7 @@ func layer_over_defaults(file_path: String, overlay: Dictionary = {}) -> GSResul
 	return loaded
 
 
-## Applies [param file_name] from `cfg/addons/gs_vote/`, then the operator's `cfg/server/addons/gs_vote/`.
+## Applies [param file_name] from `cfg/addon/gs_vote/`, then the operator's `cfg/server/addon/gs_vote/`.
 ## A flat [param legacy_dir]/[param file_name] is still read (one WARN) while no new copy exists.
 func apply_cfg_file(file_name: String = "vote.yml", legacy_dir: String = "res://cfg") -> GSResult:
 	return GSAddonConfig.apply_file(CFG_ADDON, file_name, legacy_dir, apply_dictionary)
