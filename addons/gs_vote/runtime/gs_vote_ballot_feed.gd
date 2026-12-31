@@ -55,27 +55,6 @@ func poll() -> void:
 		_watch.poll(self)
 
 
-## The ballot moved or one closed: sends its state unless that is what was sent last.
-# hot-script: rules only when the ballot changed
-func _send() -> void:
-	var state := current()
-	var open := bool(state.get("open", false))
-
-	if not _closed.is_empty():
-		# A runoff closes one ballot and opens the next inside one tick; the closed state
-		# would then be sent over a ballot that is already open again. Only a ballot that
-		# is really gone says what won.
-		if not open:
-			state = _decorate(_closed.duplicate())  # perf-lint: allow all only when the ballot changed
-		_closed = {}  # perf-lint: allow all only when the ballot changed
-
-	if not _last.is_empty() and GSVoteBallotView.same_ballot(state, _last):
-		return
-
-	_last = state
-	send_fn.call(state)  # perf-lint: allow all only when the ballot changed
-
-
 ## What a player who joins now should be shown: the open ballot, or an empty dictionary when
 ## there is none. For a host that sends to one player as they arrive.
 func snapshot() -> Dictionary:
@@ -83,13 +62,10 @@ func snapshot() -> Dictionary:
 	return state if bool(state.get("open", false)) else {}
 
 
+## The state this feed would send now, [member title] and [member command] included.
+# native-twin: GSSimVoteTick.feed_state
 func current() -> Dictionary:
-	var people := people_fn
-
-	if not people.is_valid() and director != null:
-		people = director.people_fn
-
-	return _decorate(GSVoteBallotView.state_of(director, people))
+	return _watch.feed_state(self) if _watch != null else {"open": false}
 
 
 ## Forgets what was sent, so the next [method poll] sends again. For a host whose clients
@@ -114,12 +90,6 @@ func describe() -> Dictionary:
 		"sent_anything": not _last.is_empty(),
 		"closed_waiting": not _closed.is_empty(),
 	}
-
-
-func _decorate(state: Dictionary) -> Dictionary:
-	state["title"] = title
-	state["command"] = command
-	return state
 
 
 func _on_closed(result: GSVoteResult) -> void:

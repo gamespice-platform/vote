@@ -161,18 +161,6 @@ func countdown_cue_id(seconds_left: int) -> String:
 	return cue_countdown % seconds_left if cue_countdown.contains("%d") else cue_countdown
 
 
-## A choice's name as a ballot shows it, marked when it is unofficial.
-## Uses [code]replace[/code], not [code]%[/code]: a stray [code]%[/code] in the marker would fail to format silently.
-func marked_name(display: String, official: bool) -> String:
-	if official or unofficial_marker == "":
-		return display
-
-	if unofficial_marker.contains("%s"):
-		return unofficial_marker.replace("%s", display)
-
-	return display + unofficial_marker
-
-
 ## Layers a game's own vote configuration onto these rules: code defaults < overlay (game metadata) < file < GS_VOTE_* < --vote-*.
 ## A result that does not validate is refused as a whole and the defaults are put back, since rules that contradict each other mean a vote that never opens.
 func layer_over_defaults(file_path: String, overlay: Dictionary = {}) -> GSResult:

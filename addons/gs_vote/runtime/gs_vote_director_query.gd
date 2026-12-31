@@ -472,20 +472,9 @@ func empty_draw() -> StringName:
 ## Whether the clock has run out and the change waits for the round in progress to end ([constant GSVoteRules.TimeUp.FINISH_ROUND]).
 ## False once a round ends, once [member GSVoteRules.finish_round_max_sec] has passed, on a host that is not
 ## [member round_based], while [member round_in_progress_fn] answers false, and for any limit but time or score.
+# native-twin: GSSimVoteTick.finishing_round
 func is_finishing_round() -> bool:
-	if rules == null or rules.time_up != GSVoteRules.TimeUp.FINISH_ROUND:
-		return false
-
-	if not round_based or not clock.is_expired() or _round_ended_since_expiry:
-		return false
-
-	if round_in_progress_fn.is_valid() and not bool(round_in_progress_fn.call()):
-		return false
-
-	if _expired_reason != GSVoteClock.REASON_TIME and _expired_reason != GSVoteClock.REASON_SCORE:
-		return false
-
-	return rules.finish_round_max_sec <= 0.0 or _since_expiry < rules.finish_round_max_sec
+	return _native_tick != null and _native_tick.finishing_round(self)
 
 
 ## Whether a limit running out opens a ballot on this server.
@@ -608,29 +597,18 @@ func is_official(id: StringName) -> bool:
 
 
 ## A choice's name as a ballot shows it, marked when it is unofficial.
+# native-twin: GSSimVoteTick.ballot_name
 func ballot_name(choice: GSVoteChoice) -> String:
-	if choice == null:
+	if choice == null or _native_tick == null:
 		return "-"
 
-	return rules.marked_name(choice.label(), choice.official)
+	return _native_tick.ballot_name(rules, choice)
 
 
 ## The name a player sees for an id, pseudo-options included.
+# native-twin: GSSimVoteTick.option_label
 func option_label(id: StringName) -> String:
-	match id:
-		GSVoteBallot.EXTEND:
-			return "Extend"
-		GSVoteBallot.KEEP:
-			return "Don't change"
-		GSVoteBallot.ABSTAIN:
-			return "No vote"
-
-	var choice := ballot.find_option(id)
-
-	if choice == null and source != null:
-		choice = source.find(id)
-
-	return ballot_name(choice) if choice != null else String(id)
+	return _native_tick.option_label(self, id) if _native_tick != null else String(id)
 
 
 func _name_of(id: StringName) -> String:

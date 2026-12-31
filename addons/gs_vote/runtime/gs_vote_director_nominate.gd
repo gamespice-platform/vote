@@ -199,20 +199,9 @@ func _schedule_change(id: StringName, moment: int, delay: float = -1.0) -> void:
 
 
 ## Whether the moment the pending change waits for has arrived.
+# native-twin: GSSimVoteTick.ready_to_apply
 func _ready_to_apply() -> bool:
-	if is_finishing_round():
-		return false
-
-	match _pending_moment:
-		GSVoteRules.Apply.END_OF_ROUND:
-			# Driven by note_round_end rather than polled. A round-based game whose
-			# round never ends keeps its winner pending, which is right: the change was
-			# meant to happen between rounds.
-			return clock.round_limit <= 0 and clock.is_expired()
-		GSVoteRules.Apply.END_OF_TIME:
-			return clock.is_expired()
-		_:
-			return true
+	return _native_tick != null and _native_tick.ready_to_apply(self)
 
 
 ## Applies the pending change now, whatever the rules said about timing.

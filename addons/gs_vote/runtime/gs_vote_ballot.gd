@@ -125,79 +125,38 @@ func begin_runoff(ids: Array[StringName]) -> GSResult:
 var _runoff_extend: bool = true
 var _runoff_keep: bool = true
 
+static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "votes are not counted")
+
 
 func has_extend() -> bool:
-	if rules == null or not rules.include_extend or not extend_available:
-		return false
-
-	if early and rules.early_vote_keep:
-		return false
-
-	return runoffs_held == 0 or _runoff_extend
+	return _offers() & 1 != 0
 
 
 func has_keep() -> bool:
-	if rules == null:
-		return false
-
-	if not rules.include_keep and not (early and rules.early_vote_keep):
-		return false
-
-	return runoffs_held == 0 or _runoff_keep
+	return _offers() & 2 != 0
 
 
 func has_abstain() -> bool:
-	return rules != null and rules.include_abstain
+	return _offers() & 4 != 0
+
+
+# native-twin: GSSimVoteTick.offers
+func _offers() -> int:
+	return _native.offers(self) if _native != null else 0
 
 
 ## Every votable id, in the order a player sees them (what a number typed into chat indexes).
 ## Presentation only: counting and tie-breaking use [method countable_ids].
+# native-twin: GSSimVoteTick.option_ids
 func option_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-	var pseudo := _pseudo_ids()
-
-	if rules != null and rules.pseudo_options_first:
-		out.append_array(pseudo)
-
-	for choice in options:
-		out.append(choice.id)
-
-	if rules == null or not rules.pseudo_options_first:
-		out.append_array(pseudo)
-
-	return out
+	return _native.option_ids(self, true) if _native != null else ([] as Array[StringName])
 
 
 ## Every id a vote can count toward, choices first, the order ties are broken in.
 ## The pseudo-options stay last whatever the ballot shows, or moving "extend" up a menu would hand it every tie.
+# native-twin: GSSimVoteTick.option_ids
 func countable_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-
-	for choice in options:
-		out.append(choice.id)
-
-	if has_extend():
-		out.append(EXTEND)
-
-	if has_keep():
-		out.append(KEEP)
-
-	return out
-
-
-func _pseudo_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-
-	if has_extend():
-		out.append(EXTEND)
-
-	if has_keep():
-		out.append(KEEP)
-
-	if has_abstain():
-		out.append(ABSTAIN)
-
-	return out
+	return _native.option_ids(self, false) if _native != null else ([] as Array[StringName])
 
 
 func find_option(id: StringName) -> GSVoteChoice:
@@ -330,28 +289,9 @@ static func _as_strings(ids: Array[StringName]) -> PackedStringArray:
 ## Current counts by id, including zero-vote options so a tally renders in full.
 ##
 ## Approval counts every entry on a ballot; every other method counts the first.
+# native-twin: GSSimVoteTick.tally
 func tally() -> Dictionary:
-	var counts := {}
-
-	for id in countable_ids():
-		counts[id] = 0.0
-
-	var approval := rules != null and rules.method == GSVoteRules.Method.APPROVAL
-
-	for voter: Variant in ballots:
-		var choices: Array = ballots[voter]
-		var weight := _weight_of(voter)
-
-		if choices.is_empty():
-			continue
-
-		if approval:
-			for id: Variant in choices:
-				counts[id] = float(counts.get(id, 0.0)) + weight
-		else:
-			counts[choices[0]] = float(counts.get(choices[0], 0.0)) + weight
-
-	return counts
+	return _native.tally(self) if _native != null else {}
 
 
 ## Closes the ballot and decides it.

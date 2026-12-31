@@ -499,25 +499,31 @@ func _test_chooser_settings_2() -> void:
 		"a vote whose rules contradict each other is a vote that never opens"
 	)
 
-	var marked := GSVoteRules.new()
+	var marked := GSVoteDirector.new()
+	marked.rules = GSVoteRules.new()
+	var custom := GSVoteChoice.of(&"kitsune", "Kitsune")
+	custom.official = false
+	var official := GSVoteChoice.of(&"kitsune", "Kitsune")
+	official.official = true
 	_check(
-		marked.marked_name("Kitsune", false) == "*Kitsune"
-			and marked.marked_name("Kitsune", true) == "Kitsune",
+		marked.ballot_name(custom) == "*Kitsune"
+			and marked.ballot_name(official) == "Kitsune",
 		"an unofficial choice is marked and an official one is not"
 	)
 
-	marked.unofficial_marker = " (custom)"
+	marked.rules.unofficial_marker = " (custom)"
 	_check(
-		marked.marked_name("Kitsune", false) == "Kitsune (custom)",
+		marked.ballot_name(custom) == "Kitsune (custom)",
 		"a marker with no %s is appended"
 	)
 
-	marked.unofficial_marker = "100%s"
+	marked.rules.unofficial_marker = "100%s"
 	_check(
-		marked.marked_name("Kitsune", false) == "100Kitsune",
+		marked.ballot_name(custom) == "100Kitsune",
 		"and a marker with a stray percent sign still formats",
 		"GDScript's % hands back the unformatted string on a bad format, silently"
 	)
+	marked.free()
 
 	var cues := GSVoteRules.new()
 	cues.cue_countdown = "vote.count.%d"

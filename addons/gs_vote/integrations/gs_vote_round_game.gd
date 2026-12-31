@@ -159,8 +159,7 @@ func _build_director() -> void:
 		director.set(&"round_in_progress_fn", func() -> bool:
 			return not round_in_progress_fn.is_valid() or bool(round_in_progress_fn.call()))
 
-	director.player_count_fn = func() -> int:
-		return _voters().size()
+	# With no player_count_fn the head count is the size of this list.
 	director.voters_fn = _voters
 	director.is_admin_fn = func(voter: StringName) -> bool:
 		return is_admin_fn.is_valid() and bool(is_admin_fn.call(voter))
