@@ -2,6 +2,8 @@
 
 Let players, rather than a rotation, decide what plays next: games, maps or modes. Rock the vote, nominations, per-choice time limits, a ballot and the change at the end of it. It is the familiar `rtv`, `nominate`, `mapchooser`, `timeleft`, `extend` shape, with every part a setting, so a community changes a number instead of forking it.
 
+Requires Godot 4.7+.
+
 This GameSpice addon is MIT, built with Claude Code, and tested headless by `examples/vote_selftest.tscn`. Map and mode votes in the games of [Zee's Games](https://zeesgames.com) run through it on live servers built from GameSpice addons. Bug reports go to the [issue tracker](https://github.com/gamespice-platform/vote/issues).
 
 ## In game
@@ -14,7 +16,7 @@ Playlot: next map ballot.
 
 ## Install / Getting started
 
-Needs [Godot 4.7](https://godotengine.org/download). [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) clones every project and links the addons for you; otherwise copy the addon by hand and enable gs-vote in *Project > Project Settings > Plugins*.
+Needs [Godot 4.7+](https://godotengine.org/download). [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) clones every project and links the addons for you; otherwise copy the addon by hand and enable gs-vote in *Project > Project Settings > Plugins*.
 
 ```bash
 git clone https://github.com/gamespice-platform/vote
