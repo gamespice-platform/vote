@@ -59,12 +59,6 @@ func _exit_tree() -> void:
 		GSRegistry.unregister_instance(SERVICE, self)
 
 
-# native-twin: GSSimVoteTick.advance
-func _physics_process(delta: float) -> void:
-	if _native_tick != null:
-		_native_tick.advance(self, delta)
-
-
 ## Stops (true) or starts (false) everything this director counts, for a server that hibernates while empty.
 ## Nothing advances while hibernating, so the first player in does not get a map with a minute left; on waking, [member GSVoteRules.wake_restart] picks restart or resume.
 func set_hibernating(on: bool) -> void:

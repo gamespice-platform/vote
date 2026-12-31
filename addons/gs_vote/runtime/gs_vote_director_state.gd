@@ -1,5 +1,5 @@
 @tool
-extends Node
+extends GSSimVoteDirectorNode
 
 ## The signals, enums, settings and state of [GSVoteDirector], kept apart so each file stays readable.
 
