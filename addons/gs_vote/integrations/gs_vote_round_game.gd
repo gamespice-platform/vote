@@ -105,7 +105,7 @@ func _build_source() -> void:
 	source = GSVoteListSource.new()
 	source.label = noun + "s"
 	source.apply_fn = _apply
-	source.entries_fn = func() -> Array:
+	source.entries_fn = func() -> Array:  # hot-script: hook callback for events, setup or a script override, not on a traced tick path. Per-tick work here: WRITE IT IN RUST.
 		return maps_fn.call() if maps_fn.is_valid() else []
 	refresh_maps()
 	# The Workshop's maps of the kinds this game plays, read from the index on every ballot.
@@ -160,9 +160,9 @@ func _build_director() -> void:
 
 	# With no player_count_fn the head count is the size of this list.
 	director.voters_fn = _voters
-	director.is_admin_fn = func(voter: StringName) -> bool:
+	director.is_admin_fn = func(voter: StringName) -> bool:  # hot-script: hook callback for events, setup or a script override, not on a traced tick path. Per-tick work here: WRITE IT IN RUST.
 		return is_admin_fn.is_valid() and bool(is_admin_fn.call(voter))
-	director.announce_fn = func(line: String) -> void:
+	director.announce_fn = func(line: String) -> void:  # hot-script: hook callback for events, setup or a script override, not on a traced tick path. Per-tick work here: WRITE IT IN RUST.
 		if announce_fn.is_valid():
 			announce_fn.call(line)
 
@@ -204,7 +204,7 @@ func _build_feed() -> void:
 	)
 	feed.title = "Vote for the next %s" % noun
 	feed.command = command_names["vote"]
-	feed.people_fn = func(voter: StringName) -> Dictionary:
+	feed.people_fn = func(voter: StringName) -> Dictionary:  # hot-script: hook callback for events, setup or a script override, not on a traced tick path. Per-tick work here: WRITE IT IN RUST.
 		return people_fn.call(voter) if people_fn.is_valid() else {}
 
 

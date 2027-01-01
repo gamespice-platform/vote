@@ -57,7 +57,7 @@ func poll() -> void:
 
 ## What a player who joins now should be shown: the open ballot, or an empty dictionary when
 ## there is none. For a host that sends to one player as they arrive.
-func snapshot() -> Dictionary:
+func snapshot() -> Dictionary:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	var state := current()
 	return state if bool(state.get("open", false)) else {}
 
