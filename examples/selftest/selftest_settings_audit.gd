@@ -3,7 +3,6 @@ extends "res://examples/selftest/selftest_config_and_quorum.gd"
 ## Selftest sections: that every rules setting is read.
 
 
-## Fails for any setting nothing reads.
 ## Read only by the native vote tick (GameSpice Sim's vote_tick.rs), so no script here names them.
 const READ_BY_GS_SIM: Array[String] = [
 	"early_vote_keep",
@@ -14,6 +13,7 @@ const READ_BY_GS_SIM: Array[String] = [
 ]
 
 
+## Fails for any setting nothing reads.
 func _test_every_setting_is_read() -> void:
 	_section("Every setting is read by something")
 
