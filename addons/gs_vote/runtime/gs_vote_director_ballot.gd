@@ -250,6 +250,7 @@ func _advance_countdown(now: int) -> void:
 		})
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _tick(seconds_left: int, say: bool) -> void:
 	countdown_tick.emit(seconds_left, _countdown_runoff)
 	_cue(rules.countdown_cue_id(seconds_left))

@@ -280,6 +280,7 @@ func build_options(players: int) -> Array[GSVoteChoice]:
 	return out
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _eligible_pool(
 	players: int,
 	taken: Dictionary,

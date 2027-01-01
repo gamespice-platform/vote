@@ -69,6 +69,7 @@ func choices() -> Array[GSVoteChoice]:
 	return _through_rotation(_merged())
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _merged() -> Array[GSVoteChoice]:
 	if content_index == null:
 		return entries
@@ -95,6 +96,7 @@ func _merged() -> Array[GSVoteChoice]:
 
 
 ## The one filter and order every map source goes through, merged pack maps included.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _through_rotation(all: Array[GSVoteChoice]) -> Array[GSVoteChoice]:
 	if not in_rotation_fn.is_valid() and not rotation_order_fn.is_valid():
 		return all
@@ -200,6 +202,7 @@ func before_ballot() -> void:
 ## Reads [member entries_fn] into [member entries]. Anything but an array keeps the list
 ## there was and says why; a list shorter than before is taken as it is, because a map
 ## an operator removed should leave the ballot.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func refresh() -> GSResult:
 	if not entries_fn.is_valid():
 		return GSResult.fail(GSError.CODE_STATE, "This list is not read from anywhere.")

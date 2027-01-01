@@ -159,6 +159,7 @@ func by_voter(voter: StringName) -> Array[StringName]:
 
 
 ## Ids an admin forced onto the next ballot, in the order they were forced.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func forced_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
 

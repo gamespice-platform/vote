@@ -159,6 +159,7 @@ func countable_ids() -> Array[StringName]:
 	return _native.option_ids(self, false) if _native != null else ([] as Array[StringName])
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func find_option(id: StringName) -> GSVoteChoice:
 	for choice in options:
 		if choice.id == id:
@@ -249,6 +250,7 @@ func voter_count() -> int:
 
 
 ## Voters who chose something, as opposed to abstaining.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func real_voter_count() -> int:
 	var count := 0
 
@@ -278,6 +280,7 @@ func _weight_of(voter: StringName) -> float:
 	return float(weights.get(voter, 1.0))
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _as_strings(ids: Array[StringName]) -> PackedStringArray:
 	var out := PackedStringArray()
 
@@ -361,6 +364,7 @@ func resolve() -> GSVoteResult:
 	return result
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _total(counts: Dictionary) -> float:
 	var sum := 0.0
 
@@ -370,6 +374,7 @@ func _total(counts: Dictionary) -> float:
 	return sum
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _resolve_majority(result: GSVoteResult, counts: Dictionary) -> void:
 	var leader := _leader(counts, result)
 
@@ -410,6 +415,7 @@ func _resolve_majority(result: GSVoteResult, counts: Dictionary) -> void:
 
 ## Eliminates the last-placed choice until something has a majority.
 ## Ties for last are eliminated in reverse ballot order, the mirror of the winner tie-break.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _resolve_instant_runoff(result: GSVoteResult) -> void:
 	var remaining := countable_ids()
 	var counts := {}
@@ -448,6 +454,7 @@ func _resolve_instant_runoff(result: GSVoteResult) -> void:
 	# Unreachable; GDScript wants no return here because the loop never exits.
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _count_among(remaining: Array[StringName]) -> Dictionary:
 	var counts := {}
 
@@ -466,6 +473,7 @@ func _count_among(remaining: Array[StringName]) -> Dictionary:
 	return counts
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _last_placed(counts: Dictionary, remaining: Array[StringName]) -> StringName:
 	var worst := INF
 	var loser: StringName = remaining[0]
@@ -538,6 +546,7 @@ static func _format_votes(votes: float) -> String:
 
 ## The leading id, with ties broken by the configured rule.
 ## Records the tie-break on [param result] so the announcement can say why.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _leader(counts: Dictionary, result: GSVoteResult) -> StringName:
 	var best := -INF
 	var tied: Array[StringName] = []

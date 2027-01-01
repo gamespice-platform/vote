@@ -21,6 +21,7 @@ func current_id() -> StringName:
 	return &""
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func find(id: StringName) -> GSVoteChoice:
 	for choice in choices():
 		if choice.id == id:

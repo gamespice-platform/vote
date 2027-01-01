@@ -140,6 +140,7 @@ func warn_marks() -> PackedFloat32Array:
 
 ## Whether a countdown second has a cue, per [member cue_countdown_at].
 ## Parsed on every ask, as the field is text a console command may change.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func has_countdown_cue(seconds_left: int) -> bool:
 	if cue_countdown == "":
 		return false
