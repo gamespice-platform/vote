@@ -171,8 +171,9 @@ func _build_director() -> void:
 
 ## Whether a round is being played, as the host's [member round_in_progress_fn] says; true without one. gs-sim reads that
 ## field itself and asks this only of a class that overrides it.
+# hot-script: hook a game may override it: vote_tick.rs reads the field itself when it is stock. Per-tick work here: WRITE IT IN RUST.
 func _round_playing() -> bool:
-	return not round_in_progress_fn.is_valid() or bool(round_in_progress_fn.call())
+	return not round_in_progress_fn.is_valid() or bool(round_in_progress_fn.call())  # perf-lint: allow dynamic_call the host's own callable, asked of an override only
 
 
 func _wire_director() -> void:
