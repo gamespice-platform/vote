@@ -33,6 +33,7 @@ static func of(p_rules: GSVoteRules) -> GSVoteNominations:
 
 ## Records a nomination. Caps and duplicates only; whether the thing exists, is running or on cooldown is [GSVoteDirector]'s call.
 ## [param forced] is an admin putting something on outright: it ignores caps and the off switch, and [method forced_ids] keeps it out of the player-reserved places.
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func add(
 	voter: StringName,
 	id: StringName,
@@ -97,6 +98,7 @@ func add(
 	return GSResult.success(id)
 
 
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func remove(
 	voter: StringName,
 	id: StringName,

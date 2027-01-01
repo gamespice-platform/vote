@@ -37,6 +37,7 @@ const ENUMS := {
 
 ## Applies a layer, translating enum names to their values first.
 ## Integers still work, for configs written by a program.
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func apply_dictionary(
 	d: Dictionary,
 	layer_name: String = "dict",

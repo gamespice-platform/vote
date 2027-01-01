@@ -6,6 +6,7 @@ extends "res://addons/gs_vote/runtime/gs_vote_director_nominate.gd"
 ## Starts a vote the way the rules want it: the [member GSVoteRules.vote_warning_sec] countdown first, or at once when there is none.
 ## What non-test code should call; [method open_vote] opens instantly, right for a client mirror or a suite.
 ## [param force] is an admin's "vote now": it replaces a change already decided instead of being refused.
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func start_vote(
 	reason: StringName = GSVoteClock.REASON_MANUAL,
 	force: bool = false

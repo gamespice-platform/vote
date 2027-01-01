@@ -322,6 +322,7 @@ func rtv_wait_remaining() -> float:
 
 ## Registers a rock-the-vote. Succeeds whether or not it passed; check [method rtv_passed] or watch [signal expired].
 ## Idempotent per voter: a double type must not let two people end a six-player map.
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func rock_the_vote(
 	voter: StringName,
 	player_count: int,

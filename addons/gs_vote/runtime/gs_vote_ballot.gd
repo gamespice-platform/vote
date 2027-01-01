@@ -175,6 +175,7 @@ func has_option(id: StringName) -> bool:
 
 ## Records a ballot. [param choices] is in preference order.
 ## [param weight] is what "an admin's vote counts double" turns into; 1.0 is the default.
+# hot-script: rules runs when a vote is started or cast. Per-tick work here: WRITE IT IN RUST.
 func cast_vote(
 	voter: StringName,
 	choices: Array[StringName],
