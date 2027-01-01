@@ -41,5 +41,7 @@ extends RefCounted
 #     that library votes and their clocks stand still, with one warning. Needs GSNativeHooks in GameSpice Core.
 # 19: GSVoteTimedGame.advance, GSVoteRoundGame.advance, GSVoteBallotFeed.poll and the count of who may vote run whole in
 #     GameSpice Sim (its API level 328); GSVoteRoundGame._ticked and _ballot_may_open are called for a game that overrides them.
-const LEVEL := 19
-const OLDEST := 1
+# 20: Gone with the move into GameSpice Sim (needs 1129): GSVoteRules.marked_name, GSVoteBallotView.input_name and
+#     same_ballot.
+const LEVEL := 20
+const OLDEST := 20
