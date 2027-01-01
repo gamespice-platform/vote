@@ -4,6 +4,16 @@ extends "res://examples/selftest/selftest_config_and_quorum.gd"
 
 
 ## Fails for any setting nothing reads.
+## Read only by the native vote tick (GameSpice Sim's vote_tick.rs), so no script here names them.
+const READ_BY_GS_SIM: Array[String] = [
+	"early_vote_keep",
+	"include_abstain",
+	"pseudo_options_first",
+	"unofficial_marker",
+	"close_when_all_voted",
+]
+
+
 func _test_every_setting_is_read() -> void:
 	_section("Every setting is read by something")
 
@@ -17,7 +27,7 @@ func _test_every_setting_is_read() -> void:
 	var unread := PackedStringArray()
 
 	for key in rules.config_keys():
-		if _reads_setting(key, sources, declarations):
+		if key in READ_BY_GS_SIM or _reads_setting(key, sources, declarations):
 			continue
 
 		unread.append(key)

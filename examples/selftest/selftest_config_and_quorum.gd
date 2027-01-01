@@ -102,6 +102,8 @@ func _test_cfg_layout() -> void:
 	GSPaths.remove_tree(addon_dir)
 	GSPaths.remove_tree(server_dir)
 	GSCfgLegacy.reset()
+	# The old paths are read up to GSCfgLegacy.REMOVE_AFTER; these checks cover that reading, whatever today is.
+	GSCfgLegacy.today_override = GSCfgLegacy.REMOVE_AFTER
 
 	_write_text(legacy.path_join("vote.yml"), "duration_sec: 900\nrtv_fraction: 0.4\n")
 	var rules := GSVoteRules.new()
@@ -137,6 +139,7 @@ func _test_cfg_layout() -> void:
 	GSPaths.remove_tree(server_dir)
 	GSPaths.remove_tree(legacy)
 	GSCfgLegacy.reset()
+	GSCfgLegacy.today_override = GSCfgLegacy.REMOVE_AFTER
 	_write_text("user://cfg/server/gs_vote/vote.yml", "duration_sec: 1700\n")
 	rules = GSVoteRules.new()
 	res = rules.load_cfg("vote.yml", legacy)
