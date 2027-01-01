@@ -350,6 +350,7 @@ func install_commands(host: Object) -> GSResult:
 	return bound
 
 
+# hot-script: hook a game may override it: native reads voters_fn itself when it is stock. Per-tick work here: WRITE IT IN RUST.
 func _voters() -> Array:
 	return voters_fn.call() if voters_fn.is_valid() else []
 

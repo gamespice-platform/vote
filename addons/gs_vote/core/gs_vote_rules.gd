@@ -154,6 +154,7 @@ func has_countdown_cue(seconds_left: int) -> bool:
 
 
 ## The cue id for one second of a countdown, or empty.
+# hot-script: rules runs on an event: once per whole countdown second. Per-tick work here: WRITE IT IN RUST.
 func countdown_cue_id(seconds_left: int) -> String:
 	if not has_countdown_cue(seconds_left):
 		return ""

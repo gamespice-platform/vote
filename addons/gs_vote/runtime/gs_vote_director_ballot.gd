@@ -67,6 +67,7 @@ func start_vote(
 
 ## Whether [method _can_open] refused only because another vote is on screen: everything
 ## else would let the ballot open, so it is owed rather than refused.
+# hot-script: rules runs on an event: on a vote cast or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _refused_only_for_busy() -> bool:
 	return (
 		rules.enabled and state == State.RUNNING and source != null
@@ -76,6 +77,7 @@ func _refused_only_for_busy() -> bool:
 
 
 ## Why a ballot could not open right now, or success.
+# hot-script: rules runs on an event: on a vote cast or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _can_open() -> GSResult:
 	if not rules.enabled:
 		return GSResult.fail(GSError.CODE_UNSUPPORTED, "Voting is turned off.")
@@ -184,6 +186,7 @@ func _choices_for(ids: Array[StringName]) -> Array[GSVoteChoice]:
 	return out
 
 
+# hot-script: rules runs on an event: on a vote cast or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _begin_countdown(seconds: float, runoff: bool, reason: StringName) -> void:
 	state = State.COUNTDOWN
 	_countdown_remaining = seconds
@@ -392,7 +395,7 @@ func _moment_for(reason: StringName) -> int:
 ## Nothing changes: carry on with what is running.
 ## After an end-of-map ballot the clock restarts, or the next tick expires it again and opens another ballot. After a
 ## rock-the-vote ballot it resumes where it stopped, so an unpopular map gets no fresh limit for being voted on.
-func _carry_on() -> void:
+func _carry_on() -> void:  # hot-script: rules runs on an event: on a vote cast or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 	state = State.RUNNING
 
 	if _vote_reason == GSVoteClock.REASON_RTV:
@@ -518,7 +521,7 @@ func force_rtv() -> GSResult:
 ## A vote fell due with nothing to choose between, so none is held and play carries on.
 ## Not a ballot of Extend alone, and not a refusal (the due vote would retry and the clock sit expired forever).
 ## The clock restarts as an Extend would leave it, minus the extend it would have used.
-func _pass_over(reason: StringName) -> void:
+func _pass_over(reason: StringName) -> void:  # hot-script: rules runs on an event: on a vote cast or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 	GSLog.info(CHANNEL, "a vote was due and there is nothing else to vote for; carrying on", {
 		"reason": String(reason), "current": String(_current_id),
 	})

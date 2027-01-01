@@ -113,6 +113,7 @@ func choices() -> Array[GSVoteChoice]:
 	return out
 
 
+# hot-script: rules runs once at load or setup: choices built when the game list is read. Per-tick work here: WRITE IT IN RUST.
 func _to_choice(descriptor: Object) -> GSVoteChoice:
 	var id := StringName(str(descriptor.get("game_id")))
 
@@ -139,6 +140,7 @@ func _to_choice(descriptor: Object) -> GSVoteChoice:
 	return choice
 
 
+# hot-script: rules runs once at load or setup: choices built when the game list is read. Per-tick work here: WRITE IT IN RUST.
 func _apply_meta(choice: GSVoteChoice, raw: Variant) -> void:
 	if not (raw is Dictionary):
 		return

@@ -140,6 +140,7 @@ func unfollow_content() -> void:
 	content_kinds = PackedStringArray()
 
 
+# hot-script: rules runs on an event: the list is read when a ballot opens, a map changes or a command names a map. Per-tick work here: WRITE IT IN RUST.
 func _choice_from_entry(entry: GSContentEntry) -> GSVoteChoice:
 	var map_kind := str(entry.raw.get("map_kind", ""))
 

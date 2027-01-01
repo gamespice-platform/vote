@@ -272,6 +272,7 @@ func everybody_voted() -> bool:
 	return eligible > 0 and ballots.size() >= eligible
 
 
+# hot-script: rules runs on an event: on a vote cast, a player leaving or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _weight_of(voter: StringName) -> float:
 	return float(weights.get(voter, 1.0))
 

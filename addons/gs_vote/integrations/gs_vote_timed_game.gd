@@ -147,11 +147,13 @@ func _configure_director(_d: GSVoteDirector) -> void:
 
 
 ## The people who may vote. A game with its own list overrides it.
+# hot-script: hook a game may override it: native reads voters_fn itself when it is stock. Per-tick work here: WRITE IT IN RUST.
 func _voters() -> Array:
 	return voters_fn.call() if voters_fn.is_valid() else []
 
 
 ## The head count GameSpice Vote's thresholds use.
+# hot-script: hook a game may override it: native reads the count itself when it is stock. Per-tick work here: WRITE IT IN RUST.
 func _player_count() -> int:
 	return int(player_count_fn.call()) if player_count_fn.is_valid() else _voters().size()
 
@@ -294,6 +296,7 @@ func _send_clock() -> void:
 	clock_due.emit(clock_view.to_state())
 
 
+# hot-script: rules runs on an event: read when the clock is sent or a player joins. Per-tick work here: WRITE IT IN RUST.
 func clock_state() -> Dictionary:
 	return GSVoteClockView.state_of(director)
 

@@ -89,6 +89,7 @@ func display_name(voter: StringName) -> String:
 	return String(voter)
 
 
+# hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _say(line: String) -> void:
 	if announce_fn.is_valid():
 		announce_fn.call(line)
@@ -100,6 +101,7 @@ func _busy() -> bool:
 
 ## Emits [signal cue] for a configured cue. An empty id is silence, which is the default
 ## for every cue and must stay silent rather than emit an empty id a host then looks up.
+# hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _cue(id: String) -> void:
 	if id != "":
 		cue.emit(StringName(id))
@@ -130,6 +132,7 @@ func _refresh_eligible() -> void:
 
 ## Whether an automatic ballot (any reason but manual) would have one voter to decide it.
 ## Nobody at all is not "one": [member GSVoteRules.min_players_to_vote] 0 asked for that.
+# hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _lone_auto(reason: StringName) -> bool:
 	return (
 		reason != GSVoteClock.REASON_MANUAL and not rules.allow_single_voter_auto
@@ -149,7 +152,7 @@ func pending_id() -> StringName:
 ## Asks the source to re-read a list it is fed rather than holds ([member GSVoteListSource.entries_fn]):
 ## when a choice begins and whenever a ballot is about to be filled. Duck-typed, so a source that is not a
 ## [GSVoteSource] is left alone.
-func _refresh_source() -> void:
+func _refresh_source() -> void:  # hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 	if source != null and source.has_method("before_ballot"):
 		source.call("before_ballot")
 
@@ -310,6 +313,7 @@ func _eligible_pool(
 
 
 ## What a choice is called on a ballot, folded for comparison, or "" for none.
+# hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _shown_name(choice: GSVoteChoice) -> String:
 	return choice.name_or_id().strip_edges().to_lower() if choice != null else ""
 
@@ -317,7 +321,7 @@ func _shown_name(choice: GSVoteChoice) -> String:
 ## Whether a ballot opened now would offer anything that changes what is running.
 ## Not [method build_options]: filling advances the SEQUENTIAL cursor, so asking would skip a page of the rotation.
 ## Cooldowns are ignored because [method build_options] drops them when they are all that is left.
-func has_alternatives(players: int = -1) -> bool:
+func has_alternatives(players: int = -1) -> bool:  # hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 	if source == null:
 		return false
 
@@ -611,6 +615,7 @@ func option_label(id: StringName) -> String:
 	return _native_tick.option_label(self, id) if _native_tick != null else String(id)
 
 
+# hot-script: rules runs on an event: on begin, a command, or a ballot opening or closing. Per-tick work here: WRITE IT IN RUST.
 func _name_of(id: StringName) -> String:
 	var choice := source.find(id) if source != null else null
 	return choice.label() if choice != null else String(id)

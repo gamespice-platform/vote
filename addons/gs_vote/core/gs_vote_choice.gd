@@ -68,6 +68,7 @@ extends Resource
 @export var meta: Dictionary = {}
 
 
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 static func of(p_id: StringName, p_display: String = "") -> GSVoteChoice:
 	var choice := GSVoteChoice.new()
 	choice.id = p_id
@@ -75,12 +76,14 @@ static func of(p_id: StringName, p_display: String = "") -> GSVoteChoice:
 	return choice
 
 
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 func name_or_id() -> String:
 	return display_name if display_name != "" else String(id)
 
 
 ## What a menu, ballot or list prints: "Name [Pack]" for a delivered choice, the bare
 ## name otherwise. Searching by name keeps using [method name_or_id].
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 func label() -> String:
 	if pack_title == "":
 		return name_or_id()
@@ -90,6 +93,7 @@ func label() -> String:
 
 ## Whether this may appear on a ballot for a server with this many players.
 ## [param nominated] relaxes [member nominate_only] only; the player counts still apply.
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 func available_for(players: int, nominated: bool = false) -> bool:
 	if not enabled:
 		return false
@@ -107,11 +111,13 @@ func available_for(players: int, nominated: bool = false) -> bool:
 
 
 ## The time limit to run this choice under, given the rules' default.
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 func duration_for(default_sec: float) -> float:
 	return time_limit_sec if time_limit_sec >= 0.0 else default_sec
 
 
 ## The round limit to run this choice under, given the rules' default.
+# hot-script: rules runs on an event: read when a ballot is filled, a map starts or a line names a choice. Per-tick work here: WRITE IT IN RUST.
 func rounds_for(default_rounds: int) -> int:
 	return round_limit if round_limit >= 0 else default_rounds
 

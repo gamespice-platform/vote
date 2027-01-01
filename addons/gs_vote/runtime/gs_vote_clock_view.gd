@@ -35,6 +35,7 @@ static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "clients a
 
 ## What a client should show, taken from the director that owns the clock.
 ## [param director] may be null: a server with no vote has no clock to show.
+# hot-script: rules runs on an event: when the clock is sent, received or queried. Per-tick work here: WRITE IT IN RUST.
 static func state_of(director: GSVoteDirector) -> Dictionary:
 	if director == null or director.clock == null or director.rules == null:
 		return {"has_clock": false, "seconds_left": 0, "running": false}
@@ -57,6 +58,7 @@ static func state_of(director: GSVoteDirector) -> Dictionary:
 
 ## Takes a state from [method state_of], as seen at [param now].
 ## Every field is defaulted, since a wire message missing one should show a plainer clock, not raise.
+# hot-script: rules runs on an event: when the clock is sent, received or queried. Per-tick work here: WRITE IT IN RUST.
 func adopt(state: Dictionary, now: float) -> void:
 	known = true
 	has_clock = bool(state.get("has_clock", false))
@@ -66,6 +68,7 @@ func adopt(state: Dictionary, now: float) -> void:
 
 
 ## The state this view holds, in [method state_of]'s shape.
+# hot-script: rules runs on an event: when the clock is sent, received or queried. Per-tick work here: WRITE IT IN RUST.
 func to_state() -> Dictionary:
 	return {
 		"has_clock": has_clock,

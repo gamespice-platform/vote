@@ -87,6 +87,7 @@ static func of(p_rules: GSVoteRules) -> GSVoteClock:
 
 ## Starts the clock for a new choice. Call on every change.
 ## [param choice] may be null (the rules' limits apply); its overrides make time limits a property of the game.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func start(choice: GSVoteChoice = null) -> void:
 	duration = (
 		choice.duration_for(rules.duration_sec) if choice != null else rules.duration_sec
@@ -119,6 +120,7 @@ func stop() -> void:
 
 ## Carries on from where the clock stopped, without restarting it.
 ## For a rock-the-vote ballot that changed nothing: restarting would reward an unpopular map with a fresh limit. The rtv tally goes.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func resume() -> void:
 	running = true
 	_expired = false
@@ -132,6 +134,7 @@ func resume() -> void:
 
 
 ## Refuses rocking the vote for [param seconds] of elapsed time.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func block_rtv_for(seconds: float) -> void:
 	_rtv_blocked_until = maxf(_rtv_blocked_until, elapsed + maxf(seconds, 0.0))
 
@@ -175,6 +178,7 @@ func note_round_end() -> bool:
 
 ## Records the leading score. Returns whether that ended the choice.
 ## The host says what a score is (frags, round wins, points); only the leader matters.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func note_score(score: int) -> bool:
 	if _expired:
 		return false
@@ -230,6 +234,7 @@ func expire_now(reason: StringName = REASON_MANUAL) -> void:
 	_fire(reason)
 
 
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func is_expired() -> bool:
 	return _expired
 
@@ -296,6 +301,7 @@ func extend(seconds: float = -1.0, rounds: int = -1, score: int = -1) -> bool:
 
 
 ## How many players must rock the vote right now. 0 when it cannot pass at all.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func rtv_needed(player_count: int) -> int:
 	if not rules.rtv_enabled or player_count < rules.rtv_min_players:
 		return 0
@@ -305,6 +311,7 @@ func rtv_needed(player_count: int) -> int:
 
 ## Whether rocking the vote is allowed yet: past the start-of-map delay, and past the
 ## interval after a rock-the-vote ballot that changed nothing.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func rtv_ready() -> bool:
 	return elapsed >= rules.rtv_delay_sec and elapsed >= _rtv_blocked_until
 
@@ -399,6 +406,7 @@ func has_rocked(voter: StringName) -> bool:
 
 
 ## Time remaining as [code]m:ss[/code], or a word when there is no clock.
+# hot-script: rules runs on an event: on start, a command, a round end or an rtv. Per-tick work here: WRITE IT IN RUST.
 func formatted_remaining() -> String:
 	if duration <= 0.0:
 		return "no limit"

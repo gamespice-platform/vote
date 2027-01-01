@@ -77,6 +77,7 @@ func choices() -> Array[GSVoteChoice]:
 	return out
 
 
+# hot-script: rules runs once at load or setup: choices built when the catalogue is read. Per-tick work here: WRITE IT IN RUST.
 func _to_choice(map: Object) -> GSVoteChoice:
 	var id := StringName(str(map.get("id")))
 
@@ -123,6 +124,7 @@ func _to_choice(map: Object) -> GSVoteChoice:
 	return choice
 
 
+# hot-script: rules runs once at load or setup: choices built when the catalogue is read. Per-tick work here: WRITE IT IN RUST.
 func _apply_meta(choice: GSVoteChoice, raw: Variant) -> void:
 	if not (raw is Dictionary):
 		return
