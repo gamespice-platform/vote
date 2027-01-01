@@ -259,6 +259,7 @@ func real_voter_count() -> int:
 	return count
 
 
+# hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
 func abstention_count() -> int:
 	return ballots.size() - real_voter_count()
 
@@ -296,6 +297,7 @@ func tally() -> Dictionary:
 
 
 ## Closes the ballot and decides it.
+# hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
 func resolve() -> GSVoteResult:
 	var result := GSVoteResult.new()
 
@@ -482,6 +484,7 @@ func _last_placed(counts: Dictionary, remaining: Array[StringName]) -> StringNam
 
 
 ## Turns a winning id into an outcome, applying the extend and keep rules.
+# hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
 func _settle(result: GSVoteResult, winner_id: StringName, counts: Dictionary) -> void:
 	result.counts = result.counts if not result.counts.is_empty() else counts
 
@@ -524,6 +527,7 @@ func _settle(result: GSVoteResult, winner_id: StringName, counts: Dictionary) ->
 		result.summary += " (tie, %s)" % result.tie_break
 
 
+# hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
 static func _format_votes(votes: float) -> String:
 	if is_equal_approx(votes, roundf(votes)):
 		var whole := int(roundf(votes))
@@ -640,6 +644,7 @@ func _min_by(ids: Array[StringName], key: Callable) -> StringName:
 
 
 ## Ids ordered by count, most first, ties in ballot order.
+# hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
 func _ordered_ids_by_count(counts: Dictionary) -> Array[StringName]:
 	var order := countable_ids()
 	var out := order.duplicate()
