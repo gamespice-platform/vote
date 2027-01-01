@@ -156,8 +156,7 @@ func _build_director() -> void:
 	# Set by name, only where it exists: a delivered pack runs on the shell's GameSpice Vote, and one older than API 3 has no
 	# `round_in_progress_fn`. Read through this node's own field so host order does not matter.
 	if "round_in_progress_fn" in director:
-		director.set(&"round_in_progress_fn", func() -> bool:
-			return not round_in_progress_fn.is_valid() or bool(round_in_progress_fn.call()))
+		director.set(&"round_in_progress_fn", _round_playing)
 
 	# With no player_count_fn the head count is the size of this list.
 	director.voters_fn = _voters
@@ -168,6 +167,12 @@ func _build_director() -> void:
 			announce_fn.call(line)
 
 	add_child(director)
+
+
+## Whether a round is being played, as the host's [member round_in_progress_fn] says; true without one. gs-sim reads that
+## field itself and asks this only of a class that overrides it.
+func _round_playing() -> bool:
+	return not round_in_progress_fn.is_valid() or bool(round_in_progress_fn.call())
 
 
 func _wire_director() -> void:
