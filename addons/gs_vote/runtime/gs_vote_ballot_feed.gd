@@ -59,7 +59,7 @@ func poll() -> void:
 ## there is none. For a host that sends to one player as they arrive.
 func snapshot() -> Dictionary:  # hot-script: rules not on a traced tick path (events, setup or a script override). Per-tick work here: WRITE IT IN RUST.
 	var state := current()
-	return state if bool(state.get("open", false)) else {}
+	return state if state["open"] else {}
 
 
 ## The state this feed would send now, [member title] and [member command] included.

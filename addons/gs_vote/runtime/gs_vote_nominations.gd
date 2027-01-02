@@ -19,6 +19,8 @@ const REASON_ADMIN := &"admin"
 ## Every removal path emits it, so a menu that greys out nominated entries never keeps one greyed for the rest of the map.
 signal removed(voter: StringName, id: StringName, reason: StringName)
 
+static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "nominations are not read")
+
 ## One nomination: [code]{id, voter, admin}[/code], in the order they arrived.
 var entries: Array[Dictionary] = []
 
@@ -161,15 +163,9 @@ func by_voter(voter: StringName) -> Array[StringName]:
 
 
 ## Ids an admin forced onto the next ballot, in the order they were forced.
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
+# native-twin: GSSimVoteTick.forced_nominations
 func forced_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-
-	for entry in entries:
-		if bool(entry.get("forced", false)) and not out.has(entry["id"]):
-			out.append(entry["id"])
-
-	return out
+	return _native.forced_nominations(entries) if _native != null else ([] as Array[StringName])
 
 
 ## Nominated ids in nomination order, each once. Forced ones are not here; see

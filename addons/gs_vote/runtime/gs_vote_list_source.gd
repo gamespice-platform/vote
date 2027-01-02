@@ -71,26 +71,15 @@ func choices() -> Array[GSVoteChoice]:
 
 # hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _merged() -> Array[GSVoteChoice]:
-	if content_index == null:
+	if content_index == null or _native == null:
 		return entries
 
 	var out: Array[GSVoteChoice] = entries.duplicate()
-	var seen := {}
-
-	for choice in entries:
-		seen[choice.id] = true
 
 	# Read from the index on every call, never copied: the index filters by its CURRENT
 	# session, so an online session shows no solo entry the moment it is set, with no
 	# signal to miss. The game's own ids are in [member entries] and always win.
-	for entry in content_index.entries(&"map"):
-		var choice := _choice_from_entry(entry)
-
-		if choice == null or seen.has(choice.id):
-			continue
-
-		seen[choice.id] = true
-		out.append(choice)
+	_native.merge_choices(self, content_index.entries(&"map"), out)
 
 	return out
 
@@ -98,33 +87,11 @@ func _merged() -> Array[GSVoteChoice]:
 ## The one filter and order every map source goes through, merged pack maps included.
 # hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func _through_rotation(all: Array[GSVoteChoice]) -> Array[GSVoteChoice]:
-	if not in_rotation_fn.is_valid() and not rotation_order_fn.is_valid():
+	if _native == null or not in_rotation_fn.is_valid() and not rotation_order_fn.is_valid():
 		return all
 
-	var kept: Array[GSVoteChoice] = []
-
-	for choice in all:
-		if not in_rotation_fn.is_valid() or bool(in_rotation_fn.call(choice.id)):
-			kept.append(choice)
-
-	if not rotation_order_fn.is_valid():
-		return kept
-
-	var written: Variant = rotation_order_fn.call()
-
-	if not (written is Array):
-		return kept
-
 	var out: Array[GSVoteChoice] = []
-
-	for id: Variant in (written as Array):
-		for choice in kept:
-			if choice.id == StringName(str(id)) and not out.has(choice):
-				out.append(choice)
-
-	for choice in kept:
-		if not out.has(choice):
-			out.append(choice)
+	_native.rotate_choices(all, in_rotation_fn, rotation_order_fn, out)
 
 	return out
 
@@ -217,27 +184,11 @@ func refresh() -> GSResult:
 			GSError.CODE_INVALID, "%s's list function did not return an array." % label
 		)
 
+	if _native == null:
+		return GSResult.fail(GSError.CODE_UNSUPPORTED, "The list cannot be read without GameSpice Sim.")
+
 	var read: Array[GSVoteChoice] = []
-	var seen := {}
-
-	for item: Variant in (listed as Array):
-		var choice: GSVoteChoice = null
-
-		if item is GSVoteChoice:
-			choice = item as GSVoteChoice
-		elif item is Array and not (item as Array).is_empty():
-			var row: Array = item
-			choice = GSVoteChoice.of(
-				StringName(str(row[0])), str(row[1]) if row.size() > 1 else ""
-			)
-		elif item != null:
-			choice = GSVoteChoice.of(StringName(str(item)))
-
-		if choice == null or choice.id == &"" or seen.has(choice.id):
-			continue
-
-		seen[choice.id] = true
-		read.append(choice)
+	_native.read_choices(listed, GSVoteChoice, read)
 
 	if read.size() != entries.size():
 		GSLog.debug(CHANNEL, "the list changed size", {

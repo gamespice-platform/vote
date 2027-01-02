@@ -16,6 +16,9 @@ func choices() -> Array[GSVoteChoice]:
 	return []
 
 
+static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "votes are not counted")
+
+
 ## What is running now, or [code]&""[/code].
 func current_id() -> StringName:
 	return &""
@@ -23,11 +26,7 @@ func current_id() -> StringName:
 
 # hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 func find(id: StringName) -> GSVoteChoice:
-	for choice in choices():
-		if choice.id == id:
-			return choice
-
-	return null
+	return _native.find_choice(choices(), id) if _native != null else null
 
 
 func has(id: StringName) -> bool:

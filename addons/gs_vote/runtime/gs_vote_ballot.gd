@@ -159,13 +159,9 @@ func countable_ids() -> Array[StringName]:
 	return _native.option_ids(self, false) if _native != null else ([] as Array[StringName])
 
 
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
+# native-twin: GSSimVoteTick.find_choice
 func find_option(id: StringName) -> GSVoteChoice:
-	for choice in options:
-		if choice.id == id:
-			return choice
-
-	return null
+	return _native.find_choice(options, id) if _native != null else null
 
 
 func has_option(id: StringName) -> bool:
@@ -251,15 +247,9 @@ func voter_count() -> int:
 
 
 ## Voters who chose something, as opposed to abstaining.
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
+# native-twin: GSSimVoteTick.real_voters
 func real_voter_count() -> int:
-	var count := 0
-
-	for voter: Variant in ballots:
-		if not (ballots[voter] as Array).is_empty():
-			count += 1
-
-	return count
+	return _native.real_voters(ballots) if _native != null else 0
 
 
 # hot-script: rules runs when a vote closes. Per-tick work here: WRITE IT IN RUST.
@@ -281,14 +271,9 @@ func _weight_of(voter: StringName) -> float:
 	return float(weights.get(voter, 1.0))
 
 
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
+# hot-script: rules a builtin conversion for a message. Per-tick work here: WRITE IT IN RUST.
 static func _as_strings(ids: Array[StringName]) -> PackedStringArray:
-	var out := PackedStringArray()
-
-	for id in ids:
-		out.append(String(id))
-
-	return out
+	return PackedStringArray(ids)
 
 
 
@@ -342,7 +327,7 @@ func resolve() -> GSVoteResult:
 			# The leader is worked out BEFORE the outcome is stamped. _leader can ask
 			# for a runoff, and a runoff nobody voted enough in is not the answer to
 			# "too few people voted".
-			var leader := _leader(counts, result)
+			var leader: StringName = _native.leader_of(self, counts, result)
 			result.outcome = GSVoteResult.Outcome.NO_QUORUM
 			result.winner_id = leader
 			result.winner = find_option(leader)
@@ -352,144 +337,11 @@ func resolve() -> GSVoteResult:
 			closed.emit(result)
 			return result
 
-	match rules.method:
-		GSVoteRules.Method.INSTANT_RUNOFF:
-			_resolve_instant_runoff(result)
-		GSVoteRules.Method.MAJORITY_RUNOFF:
-			_resolve_majority(result, counts)
-		_:
-			_settle(result, _leader(counts, result), counts)
+	_native.decide(self, result, counts)
 
 	closed.emit(result)
 
 	return result
-
-
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _total(counts: Dictionary) -> float:
-	var sum := 0.0
-
-	for id: Variant in counts:
-		sum += float(counts[id])
-
-	return sum
-
-
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _resolve_majority(result: GSVoteResult, counts: Dictionary) -> void:
-	var leader := _leader(counts, result)
-
-	if result.outcome == GSVoteResult.Outcome.RUNOFF:
-		_settle(result, leader, counts)
-		return
-
-	var total := _total(counts)
-	var share := float(counts.get(leader, 0.0)) / maxf(total, 1.0)
-
-	if share >= rules.majority_fraction:
-		_settle(result, leader, counts)
-		return
-
-	if runoffs_held >= rules.max_runoffs:
-		# Out of runoffs. Taking the leader is the only answer that terminates, and a
-		# server that kept holding runoffs would never change anything.
-		_settle(result, leader, counts)
-		result.summary += " (no majority, and the runoffs are used up)"
-		return
-
-	var ordered := _ordered_ids_by_count(counts)
-	var take := mini(rules.runoff_options, ordered.size())
-
-	# Anything tied with the last place that made it goes through too, rather than
-	# cutting the tie by ballot order.
-	while take < ordered.size() and is_equal_approx(
-		float(counts.get(ordered[take], 0.0)), float(counts.get(ordered[take - 1], 0.0))
-	):
-		take += 1
-
-	result.outcome = GSVoteResult.Outcome.RUNOFF
-	result.runoff_ids = ordered.slice(0, take)
-	result.summary = "No majority — a runoff between %s." % ", ".join(
-		_as_strings(result.runoff_ids)
-	)
-
-
-## Eliminates the last-placed choice until something has a majority.
-## Ties for last are eliminated in reverse ballot order, the mirror of the winner tie-break.
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _resolve_instant_runoff(result: GSVoteResult) -> void:
-	var remaining := countable_ids()
-	var counts := {}
-
-	while true:
-		counts = _count_among(remaining)
-		result.rounds.append(counts.duplicate())
-
-		# Only the settling round's tie counts: a tie in an earlier one eliminates and goes
-		# on, and a runoff asked for there would outlive a later majority.
-		result.outcome = GSVoteResult.Outcome.EMPTY
-		result.runoff_ids.clear()
-		result.tied_ids.clear()
-		result.tie_break = ""
-
-		var total := _total(counts)
-		var leader := _leader(counts, result)
-
-		if total <= 0.0:
-			_settle(result, leader, counts)
-			return
-
-		if float(counts.get(leader, 0.0)) / total >= rules.majority_fraction:
-			result.counts = counts
-			_settle(result, leader, counts)
-			return
-
-		if remaining.size() <= 2:
-			result.counts = counts
-			_settle(result, leader, counts)
-			return
-
-		var loser := _last_placed(counts, remaining)
-		remaining.erase(loser)
-
-	# Unreachable; GDScript wants no return here because the loop never exits.
-
-
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _count_among(remaining: Array[StringName]) -> Dictionary:
-	var counts := {}
-
-	for id in remaining:
-		counts[id] = 0.0
-
-	for voter: Variant in ballots:
-		var choices: Array = ballots[voter]
-		var weight := _weight_of(voter)
-
-		for id: Variant in choices:
-			if remaining.has(id):
-				counts[id] = float(counts[id]) + weight
-				break
-
-	return counts
-
-
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _last_placed(counts: Dictionary, remaining: Array[StringName]) -> StringName:
-	var worst := INF
-	var loser: StringName = remaining[0]
-
-	for id in remaining:
-		var votes := float(counts.get(id, 0.0))
-
-		# `<=` rather than `<`: later on the ballot loses a tie for last, which is the
-		# mirror of BALLOT_ORDER resolving a tie for first toward the front.
-		if votes <= worst:
-			worst = votes
-			loser = id
-
-	return loser
-
 
 
 ## Turns a winning id into an outcome, applying the extend and keep rules.
@@ -543,47 +395,6 @@ static func _format_votes(votes: float) -> String:
 		return "%d vote%s" % [whole, "" if whole == 1 else "s"]
 
 	return "%.1f votes" % votes
-
-
-## The leading id, with ties broken by the configured rule.
-## Records the tie-break on [param result] so the announcement can say why.
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
-func _leader(counts: Dictionary, result: GSVoteResult) -> StringName:
-	var best := -INF
-	var tied: Array[StringName] = []
-
-	for id in countable_ids():
-		if not counts.has(id):
-			continue
-
-		var votes := float(counts[id])
-
-		if votes > best + 0.0001:
-			best = votes
-			tied = [id] as Array[StringName]
-		elif absf(votes - best) <= 0.0001:
-			tied.append(id)
-
-	if tied.is_empty():
-		return &""
-
-	# Both halves of extend_needs_majority live here. On: extend leading on a tie is not
-	# winning, or a server never changes. Off: the incumbent keeps the tie; leaving it to
-	# BALLOT_ORDER would hand it to the map, since pseudo-options sort last.
-	if tied.size() > 1 and tied.has(EXTEND):
-		if rules.extend_needs_majority:
-			tied.erase(EXTEND)
-		else:
-			result.tie_break = "extend keeps a tie"
-			result.tied_ids = tied.duplicate()
-			return EXTEND
-
-	if tied.size() == 1:
-		return tied[0]
-
-	result.tied_ids = tied.duplicate()
-
-	return _break_tie(tied, result)
 
 
 func _break_tie(tied: Array[StringName], result: GSVoteResult) -> StringName:

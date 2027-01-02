@@ -139,20 +139,14 @@ func warn_marks() -> PackedFloat32Array:
 	return PackedFloat32Array(sorted)
 
 
+static var _native: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "vote countdowns have no cues")
+
+
 ## Whether a countdown second has a cue, per [member cue_countdown_at].
 ## Parsed on every ask, as the field is text a console command may change.
-# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
+# native-twin: GSSimVoteTick.countdown_cued
 func has_countdown_cue(seconds_left: int) -> bool:
-	if cue_countdown == "":
-		return false
-
-	for entry in cue_countdown_at:
-		var text := entry.strip_edges()
-
-		if text.is_valid_int() and text.to_int() == seconds_left:
-			return true
-
-	return false
+	return cue_countdown != "" and _native != null and _native.countdown_cued(cue_countdown_at, seconds_left)
 
 
 ## The cue id for one second of a countdown, or empty.

@@ -43,5 +43,6 @@ extends RefCounted
 #     GameSpice Sim (its API level 328); GSVoteRoundGame._ticked and _ballot_may_open are called for a game that overrides them.
 # 20: Gone with the move into GameSpice Sim (needs 1129): GSVoteRules.marked_name, GSVoteBallotView.input_name and
 #     same_ballot.
-const LEVEL := 20
+# 21: ballot counting and the source, nomination and countdown reads run in GameSpice Sim (needs 1130).
+const LEVEL := 21
 const OLDEST := 20
