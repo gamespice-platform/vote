@@ -49,6 +49,15 @@ func _test_votebans() -> void:
 	_check(_v_votebans_bans.start(&"p3", &"p2").ok, "after the cooldown it may be")
 	_v_votebans_bans.cancel()
 
+	# Rejoining under a new id does not reset the cooldowns.
+	_v_votebans_rig = _ban_rig(6)
+	_v_votebans_bans = _v_votebans_rig[0]
+	_v_votebans_bans.key_fn = func(id: StringName) -> String: return "account-2" if id in [&"p2", &"p5"] else ("account-1" if id in [&"p1", &"p4"] else "")
+	_v_votebans_bans.start(&"p1", &"p2")
+	_v_votebans_bans.cancel()
+	_check(not _v_votebans_bans.start(&"p3", &"p5").ok, "the target's cooldown follows the account to a new id")
+	_check(not _v_votebans_bans.start(&"p4", &"p3").ok, "and so does the starter's")
+
 	# Immune role.
 	_v_votebans_rig = _ban_rig(6)
 	_v_votebans_bans = _v_votebans_rig[0]
