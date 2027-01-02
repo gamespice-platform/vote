@@ -197,31 +197,33 @@ func _finish(pass_it: bool, why: String) -> void:
 		failed.emit(who, why)
 
 
+# hot-script: rules whom a voteban cooldown follows, asked when one starts.
 func _identity(id: StringName) -> String:
 	if key_fn.is_valid():
-		var given := str(key_fn.call(id))
+		var given := str(key_fn.call(id))  # perf-lint: allow all once per voteban
 		if given != "":
 			return given
 	var session := _session_of(id)
 	if session != null:
-		if session.has_method("is_account") and bool(session.call("is_account")):
-			return "uid:" + str(session.call("uid"))
-		var address: Variant = session.get("address")
+		if session.has_method("is_account") and bool(session.call("is_account")):  # perf-lint: allow dynamic_call once per voteban
+			return "uid:" + str(session.call("uid"))  # perf-lint: allow all once per voteban
+		var address: Variant = session.get("address")  # perf-lint: allow dynamic_call once per voteban
 		if address is String and address != "":
-			return "ip:" + str(address)
-	return String(id)
+			return "ip:" + str(address)  # perf-lint: allow string_build once per voteban
+	return String(id)  # perf-lint: allow string_build once per voteban
 
 
 ## The session behind a "u<userid>" id, when the bound host has a server that knows it.
+# hot-script: rules whom a voteban cooldown follows, asked when one starts.
 func _session_of(id: StringName) -> Object:
 	var host: Object = _host.get_ref() if _host != null else null
-	var text := String(id)
-	if host == null or not text.begins_with("u") or not text.substr(1).is_valid_int():
+	var text := String(id)  # perf-lint: allow string_build once per voteban
+	if host == null or not text.begins_with("u") or not text.substr(1).is_valid_int():  # perf-lint: allow string_build once per voteban
 		return null
-	var server: Variant = host.get("server")
-	if not (server is Object) or not (server as Object).has_method("session_by_userid"):
+	var server: Variant = host.get("server")  # perf-lint: allow dynamic_call once per voteban
+	if not (server is Object) or not (server as Object).has_method("session_by_userid"):  # perf-lint: allow dynamic_call once per voteban
 		return null
-	return (server as Object).call("session_by_userid", text.substr(1).to_int()) as Object
+	return (server as Object).call("session_by_userid", text.substr(1).to_int()) as Object  # perf-lint: allow all once per voteban
 
 
 func _role(id: StringName) -> String:
