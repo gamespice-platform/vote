@@ -32,6 +32,8 @@ var announce_fn: Callable = Callable()
 ## (ctx) -> id of the player behind a command; (text) -> id of the player a command names.
 var voter_fn: Callable = Callable()
 var resolve_fn: Callable = Callable()
+## (id) -> String. What stays the same when this player rejoins, for the cooldowns. Unset or "": the account or address of the bound host's session, else the id.
+var key_fn: Callable = Callable()
 ## () -> float, seconds on the game's clock. Defaults to the engine's.
 var clock_fn: Callable = Callable()
 
@@ -49,6 +51,8 @@ var _no: Dictionary = {}
 var _left: float = 0.0
 var _last_by: Dictionary = {}
 var _last_on: Dictionary = {}
+var _target_key: String = ""
+var _host: WeakRef = null
 var _now: float = 0.0
 ## gs-sim's tick of an open vote.
 var _tick: RefCounted = GSNativeHooks.make(&"GSSimVoteTick", "a ban vote never runs out")
@@ -81,9 +85,11 @@ func start(starter: StringName, target_id: StringName, reason: String = "") -> G
 	if rules.is_immune(_role(target_id)):
 		return GSResult.fail(GSError.CODE_FORBIDDEN, "%s cannot be voted against." % _name(target_id))
 	var now := _clock()
-	if starter != GAME and _last_by.has(starter) and now - float(_last_by[starter]) < rules.cooldown_sec:
-		return GSResult.fail(GSError.CODE_RATE_LIMITED, "Wait %d s before starting another." % ceili(rules.cooldown_sec - (now - float(_last_by[starter]))))
-	if _last_on.has(target_id) and now - float(_last_on[target_id]) < rules.cooldown_sec:
+	var starter_key := _identity(starter)
+	var target_key := _identity(target_id)
+	if starter != GAME and _last_by.has(starter_key) and now - float(_last_by[starter_key]) < rules.cooldown_sec:
+		return GSResult.fail(GSError.CODE_RATE_LIMITED, "Wait %d s before starting another." % ceili(rules.cooldown_sec - (now - float(_last_by[starter_key]))))
+	if _last_on.has(target_key) and now - float(_last_on[target_key]) < rules.cooldown_sec:
 		return GSResult.fail(GSError.CODE_RATE_LIMITED, "%s was voted on a moment ago." % _name(target_id))
 	var eligible: Array = []
 	if voters_fn.is_valid():
@@ -103,9 +109,10 @@ func start(starter: StringName, target_id: StringName, reason: String = "") -> G
 	_yes = {}
 	_no = {}
 	_left = rules.vote_sec
-	_last_on[target_id] = now
+	_target_key = target_key
+	_last_on[target_key] = now
 	if starter != GAME:
-		_last_by[starter] = now
+		_last_by[starter_key] = now
 		_yes[starter] = true
 	GSLog.info(CHANNEL, "voteban opened", {"target": String(target_id), "starter": String(starter), "reason": reason})
 	started.emit(target_id, starter, reason)
@@ -176,7 +183,7 @@ func _finish(pass_it: bool, why: String) -> void:
 	_open = false
 	var who := _target
 	var reason := _reason
-	_last_on[who] = _clock()
+	_last_on[_target_key] = _clock()
 	if pass_it:
 		var minutes := rules.ban_minutes
 		GSLog.info(CHANNEL, "voteban passed", {"target": String(who), "minutes": minutes, "yes": _yes.size(), "of": _eligible.size()})
@@ -188,6 +195,35 @@ func _finish(pass_it: bool, why: String) -> void:
 		GSLog.info(CHANNEL, "voteban failed", {"target": String(who), "why": why})
 		_say("The vote to ban %s failed." % _name(who))
 		failed.emit(who, why)
+
+
+# hot-script: rules whom a voteban cooldown follows, asked when one starts.
+func _identity(id: StringName) -> String:
+	if key_fn.is_valid():
+		var given := str(key_fn.call(id))  # perf-lint: allow all once per voteban
+		if given != "":
+			return given
+	var session := _session_of(id)
+	if session != null:
+		if session.has_method("is_account") and bool(session.call("is_account")):  # perf-lint: allow dynamic_call once per voteban
+			return "uid:" + str(session.call("uid"))  # perf-lint: allow all once per voteban
+		var address: Variant = session.get("address")  # perf-lint: allow dynamic_call once per voteban
+		if address is String and address != "":
+			return "ip:" + str(address)  # perf-lint: allow string_build once per voteban
+	return String(id)  # perf-lint: allow string_build once per voteban
+
+
+## The session behind a "u<userid>" id, when the bound host has a server that knows it.
+# hot-script: rules whom a voteban cooldown follows, asked when one starts.
+func _session_of(id: StringName) -> Object:
+	var host: Object = _host.get_ref() if _host != null else null
+	var text := String(id)  # perf-lint: allow string_build once per voteban
+	if host == null or not text.begins_with("u") or not text.substr(1).is_valid_int():  # perf-lint: allow string_build once per voteban
+		return null
+	var server: Variant = host.get("server")  # perf-lint: allow dynamic_call once per voteban
+	if not (server is Object) or not (server as Object).has_method("session_by_userid"):  # perf-lint: allow dynamic_call once per voteban
+		return null
+	return (server as Object).call("session_by_userid", text.substr(1).to_int()) as Object  # perf-lint: allow all once per voteban
 
 
 func _role(id: StringName) -> String:
@@ -219,6 +255,7 @@ func bind_commands(host: Object) -> GSResult:
 	if host == null:
 		return GSResult.fail(GSError.CODE_INVALID, "A host is needed.")
 	rules.bind(host)
+	_host = weakref(host)
 	var adder := "add_command" if host.has_method("add_command") else ("command" if host.has_method("command") else "")
 	if adder == "":
 		return GSResult.fail(GSError.CODE_INVALID, "The host has no add_command or command.")
